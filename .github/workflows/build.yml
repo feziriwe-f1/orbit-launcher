@@ -25,8 +25,11 @@ jobs:
       - name: Smoke test launch tracking
         run: |
           $exe = "src/Orbit/bin/Release/net11.0-windows/Orbit.exe"
-          & $exe --selftest
-          Start-Sleep -Seconds 2
           $report = Join-Path $env:APPDATA "Orbit\selftest.txt"
+          if (Test-Path $report) { Remove-Item $report }
+          Start-Process -FilePath $exe -ArgumentList '--selftest' -Wait
+          $deadline = (Get-Date).AddSeconds(20)
+          while (-not (Test-Path $report) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+          if (-not (Test-Path $report)) { throw "selftest report was not written" }
           Get-Content $report
           if (-not (Select-String -Path $report -Pattern "exited=True")) { throw "launch tracking failed" }
