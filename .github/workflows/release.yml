@@ -1,0 +1,42 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Publish
+        run: dotnet publish src/Orbit/Orbit.csproj -c Release -r win-x64 --self-contained false -o dist
+
+      - name: Strip debug symbols
+        run: Remove-Item dist/*.pdb -ErrorAction SilentlyContinue
+
+      - name: Package
+        run: |
+          $tag = "${{ github.ref_name }}"
+          if (-not $tag.StartsWith("v")) { $tag = "v1.1.0" }
+          $name = "orbit-launcher-$tag-win-x64.zip"
+          Compress-Archive -Path dist/* -DestinationPath $name
+          echo "ASSET=$name" >> $env:GITHUB_ENV
+
+      - name: Upload to release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ORBIT ${{ github.ref_name }}
+          files: ${{ env.ASSET }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true

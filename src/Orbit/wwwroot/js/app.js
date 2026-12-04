@@ -1,0 +1,1268 @@
+/* ============================================================
+   ORBIT launcher — UI
+   ============================================================ */
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- icons ---------- */
+const ICON = {
+  grid: '<svg class="i" viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="7.2" height="7.2" rx="1.8"/><rect x="13.4" y="3.4" width="7.2" height="7.2" rx="1.8"/><rect x="3.4" y="13.4" width="7.2" height="7.2" rx="1.8"/><rect x="13.4" y="13.4" width="7.2" height="7.2" rx="1.8"/></svg>',
+  star: '<svg class="i" viewBox="0 0 24 24"><path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>',
+  clock: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l2.8 1.8"/></svg>',
+  play: '<svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M8 5.4v13.2L19 12z"/></svg>',
+  folder: '<svg class="i" viewBox="0 0 24 24"><path d="M3.5 7.5A1.6 1.6 0 0 1 5.1 6h4l1.8 2h8A1.6 1.6 0 0 1 20.5 9.6v7.3a1.6 1.6 0 0 1-1.6 1.6H5.1a1.6 1.6 0 0 1-1.6-1.6z"/></svg>',
+  pencil: '<svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/></svg>',
+  trash: '<svg class="i" viewBox="0 0 24 24"><path d="M4.8 6.5h14.4M9.4 6.5V4.8h5.2v1.7M6.6 6.5 7.4 20h9.2l.8-13.5"/></svg>',
+  chevronLeft: '<svg class="i" viewBox="0 0 24 24"><path d="m14.5 5.5-7 6.5 7 6.5"/></svg>',
+  plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>',
+  download: '<svg class="i" viewBox="0 0 24 24"><path d="M12 4v10m0 0 4-4m-4 4-4-4"/><path d="M4.5 17.5v1.6c0 .7.5 1.4 1.3 1.4h12.4c.8 0 1.3-.7 1.3-1.4v-1.6"/></svg>',
+  logo: '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="13.2" ry="7.4" transform="rotate(-28 16 16)" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="16" cy="16" r="4.6" fill="currentColor"/><circle cx="26.4" cy="10.6" r="1.9" fill="currentColor"/></svg>',
+  github: '<svg viewBox="0 0 24 24" class="i" style="fill:currentColor;stroke:none"><path d="M12 2.2a9.8 9.8 0 0 0-3.1 19.1c.5.1.7-.2.7-.5v-1.8c-2.7.6-3.3-1.3-3.3-1.3-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.2-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.3 4.7-4.5 4.9.4.3.7 1 .7 2v3c0 .3.2.6.7.5A9.8 9.8 0 0 0 12 2.2z"/></svg>'
+};
+
+/* ============================================================
+   i18n
+   ============================================================ */
+const I18N = {
+  ru: {
+    'brand.sub': 'game launcher',
+    'nav.library': 'Библиотека',
+    'nav.all': 'Все игры',
+    'nav.favorites': 'Избранное',
+    'nav.recent': 'Недавние',
+    'nav.playing': 'В игре',
+    'sort.recent': 'Недавние',
+    'sort.alpha': 'По алфавиту',
+    'sort.playtime': 'По времени в игре',
+    'sort.added': 'По дате добавления',
+    'search.placeholder': 'Поиск по библиотеке',
+    'act.add': 'Добавить игру',
+    'act.import': 'Импорт игр',
+    'act.settings': 'Настройки',
+    'lib.all': 'Все игры',
+    'lib.favorites': 'Избранное',
+    'lib.recent': 'Недавние',
+    'lib.playing': 'В игре',
+    'empty.title': 'Библиотека пуста',
+    'empty.text': 'Добавь свою первую игру — выбери .exe файл на диске. ORBIT вытащит иконку, подтянет обложку и посчитает время в игре.',
+    'empty.add': 'Добавить игру',
+    'empty.find': 'Найти мои игры',
+    'empty.filtered.title': 'Ничего не найдено',
+    'empty.filtered.text': 'Попробуй изменить фильтр или запрос.',
+    'card.never': 'не запускалась',
+    'card.last': 'запуск {when}',
+    'card.running': 'идёт сессия',
+    'tile.add': 'Добавить игру',
+    'tile.addHint': 'exe-файл на диске',
+    'detail.back': 'Назад',
+    'detail.play': 'Играть',
+    'detail.open': 'Открыть',
+    'detail.favorite': 'В избранное',
+    'detail.folder': 'Открыть папку',
+    'detail.edit': 'Изменить',
+    'detail.remove': 'Удалить из библиотеки',
+    'detail.about': 'Об игре',
+    'detail.aboutDefault': 'Своя игра в твоей библиотеке. ORBIT считает время сессий, пока игра запущена.',
+    'detail.location': 'Расположение',
+    'detail.args': 'Аргументы запуска',
+    'detail.stats': 'Статистика',
+    'detail.more': 'Ещё в библиотеке',
+    'stat.total': 'Всего в игре',
+    'stat.last': 'Последний запуск',
+    'stat.launches': 'Запусков',
+    'stat.added': 'Добавлена',
+    'stat.source': 'Источник',
+    'play.none': 'нет сессий',
+    'play.inGame': '{time} в игре',
+    'play.lessMinute': 'меньше минуты',
+    'units.h': 'ч',
+    'units.m': 'мин',
+    'when.never': 'ещё не запускалась',
+    'when.now': 'только что',
+    'when.minAgo': '{n} мин назад',
+    'when.today': 'сегодня, {time}',
+    'when.yesterday': 'вчера, {time}',
+    'when.daysAgo': '{n} дн. назад',
+    'toast.added': 'Игра добавлена',
+    'toast.addedMany': 'Добавлено игр: {n}',
+    'toast.exists': 'Эти игры уже в библиотеке',
+    'toast.empty': 'Нечего добавлять',
+    'toast.removed': 'Игра удалена из библиотеки',
+    'toast.saved': 'Сохранено',
+    'toast.cover': 'Обложка обновлена',
+    'toast.artFound': 'Обложки подтянулись',
+    'toast.noArt': 'Обложка не нашлась — попробуй другое название',
+    'toast.searching': 'Ищу обложку в Steam…',
+    'toast.loading': 'Игра ещё загружается',
+    'toast.session': '{name}: сессия {min} мин',
+    'toast.updateNone': 'Не удалось проверить обновления',
+    'toast.updateFound': 'Доступно обновление v{n}',
+    'toast.updateLatest': 'У тебя последняя версия',
+    'toast.error': 'Ошибка: {msg}',
+    'import.title': 'Импорт игр',
+    'import.sub': 'Найди игры, которые уже установлены на этом ПК',
+    'import.steam': 'Steam',
+    'import.epic': 'Epic Games',
+    'import.gog': 'GOG',
+    'import.folder': 'Папка…',
+    'import.scanning': 'Сканирую…',
+    'import.found': 'Найдено игр: {n}',
+    'import.none': 'Здесь ничего не нашлось. Попробуй другой источник.',
+    'import.selectAll': 'Выбрать все',
+    'import.clear': 'Снять все',
+    'import.already': 'уже добавлена',
+    'import.cancel': 'Отмена',
+    'import.add': 'Добавить',
+    'import.hint': 'Обложки подтянутся автоматически',
+    'import.cancelled': 'Сканирование отменено',
+    'edit.title': 'Настроить игру',
+    'edit.name': 'Название',
+    'edit.args': 'Аргументы запуска',
+    'edit.tags': 'Теги (через запятую)',
+    'edit.file': 'Файл игры',
+    'edit.cover': 'Обложка',
+    'edit.pick': 'Выбрать картинку',
+    'edit.find': 'Найти в Steam',
+    'edit.reset': 'Сбросить',
+    'edit.coverHint': 'PNG или JPG, лучше вертикальная 2:3',
+    'edit.delete': 'Удалить',
+    'edit.cancel': 'Отмена',
+    'edit.save': 'Сохранить',
+    'edit.confirmTitle': 'Удалить игру?',
+    'edit.confirmText': 'Игра исчезнет из библиотеки ORBIT. Файлы на диске останутся на месте.',
+    'edit.confirmSub': 'Статистика запусков и время в игре тоже удалятся.',
+    'edit.confirm': 'Удалить',
+    'settings.title': 'Настройки',
+    'settings.accent': 'Акцент интерфейса',
+    'settings.behavior': 'Поведение',
+    'settings.minimize': 'Сворачивать при запуске игры',
+    'settings.minimizeSub': 'ORBIT уйдёт в панель задач, как только игра стартует',
+    'settings.language': 'Язык',
+    'lang.auto': 'Системный',
+    'lang.ru': 'Русский',
+    'lang.en': 'English',
+    'settings.updates': 'Обновления',
+    'settings.check': 'Проверять обновления',
+    'settings.checkNow': 'Проверить сейчас',
+    'settings.data': 'Данные',
+    'settings.dataHint': 'Библиотека, обложки и иконки:',
+    'settings.openData': 'Открыть папку данных',
+    'settings.hotkeys': 'Горячие клавиши',
+    'settings.hkSearch': 'поиск',
+    'settings.hkPlay': 'запустить игру',
+    'settings.hkBack': 'назад / закрыть',
+    'settings.about': 'О проекте',
+    'settings.version': 'Версия',
+    'settings.github': 'GitHub',
+    'settings.done': 'Готово',
+    'update.available': 'Доступно v{n}',
+    'update.download': 'Скачать',
+    'welcome.title': 'Все твои игры — в одном месте',
+    'welcome.text': 'ORBIT собирает игры с диска и из других лаунчеров, сам подтягивает обложки и считает время в игре.',
+    'welcome.find': 'Найти мои игры',
+    'welcome.manual': 'Добавить .exe вручную',
+    'welcome.skip': 'Позже',
+    'github.star': 'Поставить звезду на GitHub',
+    'source.steam': 'Steam',
+    'source.epic': 'Epic',
+    'source.gog': 'GOG',
+    'source.folder': 'папка',
+    'source.manual': 'вручную'
+  },
+  en: {
+    'brand.sub': 'game launcher',
+    'nav.library': 'Library',
+    'nav.all': 'All games',
+    'nav.favorites': 'Favorites',
+    'nav.recent': 'Recent',
+    'nav.playing': 'Running',
+    'sort.recent': 'Recent',
+    'sort.alpha': 'A–Z',
+    'sort.playtime': 'Most played',
+    'sort.added': 'Recently added',
+    'search.placeholder': 'Search your library',
+    'act.add': 'Add game',
+    'act.import': 'Import games',
+    'act.settings': 'Settings',
+    'lib.all': 'All games',
+    'lib.favorites': 'Favorites',
+    'lib.recent': 'Recent',
+    'lib.playing': 'Running',
+    'empty.title': 'Your library is empty',
+    'empty.text': 'Add your first game — pick an .exe on your drive. ORBIT pulls the icon, finds cover art and tracks your playtime.',
+    'empty.add': 'Add a game',
+    'empty.find': 'Find my games',
+    'empty.filtered.title': 'Nothing found',
+    'empty.filtered.text': 'Try another filter or search query.',
+    'card.never': 'never played',
+    'card.last': 'played {when}',
+    'card.running': 'session running',
+    'tile.add': 'Add game',
+    'tile.addHint': 'an .exe on your drive',
+    'detail.back': 'Back',
+    'detail.play': 'Play',
+    'detail.open': 'Open',
+    'detail.favorite': 'Favorite',
+    'detail.folder': 'Open folder',
+    'detail.edit': 'Edit',
+    'detail.remove': 'Remove from library',
+    'detail.about': 'About',
+    'detail.aboutDefault': 'A game in your ORBIT library. Playtime is tracked automatically while it runs.',
+    'detail.location': 'Location',
+    'detail.args': 'Launch arguments',
+    'detail.stats': 'Stats',
+    'detail.more': 'More in your library',
+    'stat.total': 'Total playtime',
+    'stat.last': 'Last played',
+    'stat.launches': 'Launches',
+    'stat.added': 'Added',
+    'stat.source': 'Source',
+    'play.none': 'no sessions',
+    'play.inGame': '{time} played',
+    'play.lessMinute': 'under a minute',
+    'units.h': 'h',
+    'units.m': 'min',
+    'when.never': 'never played',
+    'when.now': 'just now',
+    'when.minAgo': '{n} min ago',
+    'when.today': 'today, {time}',
+    'when.yesterday': 'yesterday, {time}',
+    'when.daysAgo': '{n} days ago',
+    'toast.added': 'Game added',
+    'toast.addedMany': 'Added {n} games',
+    'toast.exists': 'Already in your library',
+    'toast.empty': 'Nothing to add',
+    'toast.removed': 'Removed from your library',
+    'toast.saved': 'Saved',
+    'toast.cover': 'Cover updated',
+    'toast.artFound': 'Artwork added',
+    'toast.noArt': 'No artwork found — try another name',
+    'toast.searching': 'Looking for artwork on Steam…',
+    'toast.loading': 'The game is still starting',
+    'toast.session': '{name}: {min} min session',
+    'toast.updateNone': 'Update check failed',
+    'toast.updateFound': 'Update v{n} is available',
+    'toast.updateLatest': 'You are up to date',
+    'toast.error': 'Error: {msg}',
+    'import.title': 'Import games',
+    'import.sub': 'Find games that are already installed on this PC',
+    'import.steam': 'Steam',
+    'import.epic': 'Epic Games',
+    'import.gog': 'GOG',
+    'import.folder': 'Folder…',
+    'import.scanning': 'Scanning…',
+    'import.found': 'Games found: {n}',
+    'import.none': 'Nothing here. Try another source.',
+    'import.selectAll': 'Select all',
+    'import.clear': 'Clear',
+    'import.already': 'already added',
+    'import.cancel': 'Cancel',
+    'import.add': 'Add',
+    'import.hint': 'Cover art is fetched automatically',
+    'import.cancelled': 'Scan cancelled',
+    'edit.title': 'Game settings',
+    'edit.name': 'Name',
+    'edit.args': 'Launch arguments',
+    'edit.tags': 'Tags (comma separated)',
+    'edit.file': 'Game file',
+    'edit.cover': 'Cover',
+    'edit.pick': 'Choose image',
+    'edit.find': 'Find on Steam',
+    'edit.reset': 'Reset',
+    'edit.coverHint': 'PNG or JPG, portrait 2:3 works best',
+    'edit.delete': 'Remove',
+    'edit.cancel': 'Cancel',
+    'edit.save': 'Save',
+    'edit.confirmTitle': 'Remove game?',
+    'edit.confirmText': 'The game disappears from your ORBIT library. Files on disk stay untouched.',
+    'edit.confirmSub': 'Playtime and launch stats will be removed as well.',
+    'edit.confirm': 'Remove',
+    'settings.title': 'Settings',
+    'settings.accent': 'Accent color',
+    'settings.behavior': 'Behavior',
+    'settings.minimize': 'Minimize when a game starts',
+    'settings.minimizeSub': 'ORBIT drops to the taskbar as soon as the game launches',
+    'settings.language': 'Language',
+    'lang.auto': 'System',
+    'lang.ru': 'Русский',
+    'lang.en': 'English',
+    'settings.updates': 'Updates',
+    'settings.check': 'Check for updates',
+    'settings.checkNow': 'Check now',
+    'settings.data': 'Data',
+    'settings.dataHint': 'Library, covers and icons live here:',
+    'settings.openData': 'Open data folder',
+    'settings.hotkeys': 'Shortcuts',
+    'settings.hkSearch': 'search',
+    'settings.hkPlay': 'play',
+    'settings.hkBack': 'back / close',
+    'settings.about': 'About',
+    'settings.version': 'Version',
+    'settings.github': 'GitHub',
+    'settings.done': 'Done',
+    'update.available': 'v{n} available',
+    'update.download': 'Download',
+    'welcome.title': 'All your games in one place',
+    'welcome.text': 'ORBIT gathers games from your drive and other launchers, finds cover art and tracks playtime.',
+    'welcome.find': 'Find my games',
+    'welcome.manual': 'Add an .exe manually',
+    'welcome.skip': 'Later',
+    'github.star': 'Star on GitHub',
+    'source.steam': 'Steam',
+    'source.epic': 'Epic',
+    'source.gog': 'GOG',
+    'source.folder': 'folder',
+    'source.manual': 'manual'
+  }
+};
+
+let LANG = 'ru';
+const t = (key, vars) => {
+  let str = (I18N[LANG] && I18N[LANG][key]) || I18N.ru[key] || key;
+  if (vars) for (const k in vars) str = str.replaceAll('{' + k + '}', vars[k]);
+  return str;
+};
+
+function plural(key, n) {
+  const forms = key.split('|');
+  if (forms.length < 3) return forms[0];
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return forms[0];
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return forms[1];
+  return forms[2];
+}
+
+/* ---------- state ---------- */
+const S = {
+  games: [],
+  settings: { accent: 'lime', sort: 'recent', minimizeOnLaunch: false, language: 'auto', checkUpdates: true, onboarded: true },
+  version: '', dataDir: '', steam: false, repo: '', update: null,
+  filter: 'all', query: '', sort: 'recent', tag: '',
+  detailId: null, pendingGame: null, pendingEditId: null,
+  modal: null,
+  imp: { source: 'steam', items: null, loading: false, sel: new Set(), cancelled: false }
+};
+
+/* ---------- bridge ---------- */
+const hasHost = () => !!(window.chrome && window.chrome.webview);
+const bridge = {
+  send(cmd, extra = {}) {
+    if (hasHost()) { window.chrome.webview.postMessage({ cmd, ...extra }); return; }
+    demo.handle(cmd, extra);
+  }
+};
+if (hasHost()) window.chrome.webview.addEventListener('message', e => onMessage(e.data));
+
+/* ---------- format ---------- */
+function initials(name) {
+  const clean = (name || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim();
+  const parts = clean.split(/\s+/).filter(Boolean);
+  if (!parts.length) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+function hueOf(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 360;
+  return h;
+}
+
+const genPoster = (name) => `<div class="gen" style="--hue:${hueOf(name || 'x')}"><span>${esc(initials(name))}</span></div>`;
+
+function widePoster(url) {
+  return `<div class="pw" style="--pw-src:url('${esc(url)}')">
+    <div class="pw-bg"></div><div class="pw-veil"></div><div class="pw-art"></div>
+    <div class="pw-mark"><svg viewBox="0 0 24 24"><path d="M8 5.4v13.2L19 12z"/></svg></div>
+  </div>`;
+}
+
+function coverArt(g) {
+  if (!g.cover) return genPoster(g.name);
+  return g.coverAspect === 'wide' ? widePoster(g.cover) : `<img src="${esc(g.cover)}" alt="" loading="lazy" draggable="false">`;
+}
+
+function fmtPlay(sec) {
+  if (!sec || sec < 60) return sec > 0 ? t('play.lessMinute') : t('play.none');
+  const h = Math.floor(sec / 3600);
+  const m = Math.round((sec % 3600) / 60);
+  if (h === 0) return `${m} ${t('units.m')}`;
+  return m ? `${h} ${t('units.h')} ${m} ${t('units.m')}` : `${h} ${t('units.h')}`;
+}
+
+function fmtWhen(ms) {
+  if (!ms) return t('when.never');
+  const d = new Date(ms);
+  const diff = (Date.now() - ms) / 1000;
+  if (diff < 90) return t('when.now');
+  if (diff < 3600) return t('when.minAgo', { n: Math.floor(diff / 60) });
+  const today = new Date();
+  const time = d.toLocaleTimeString(LANG === 'ru' ? 'ru-RU' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === today.toDateString()) return t('when.today', { time });
+  const yest = new Date(today.getTime() - 864e5);
+  if (d.toDateString() === yest.toDateString()) return t('when.yesterday', { time });
+  if (diff < 86400 * 7) return t('when.daysAgo', { n: Math.floor(diff / 86400) });
+  return d.toLocaleDateString(LANG === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'short' });
+}
+
+function fmtClock(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  const p = (n) => String(n).padStart(2, '0');
+  return h ? `${p(h)}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`;
+}
+
+function fmtSize(bytes) {
+  if (!bytes) return '';
+  const gb = bytes / 1073741824;
+  return gb >= 1 ? gb.toFixed(gb >= 10 ? 0 : 1) + ' GB' : Math.round(bytes / 1048576) + ' MB';
+}
+
+function sortGames(list) {
+  const arr = [...list];
+  switch (S.sort) {
+    case 'alpha': return arr.sort((a, b) => a.name.localeCompare(b.name, LANG === 'ru' ? 'ru' : 'en'));
+    case 'playtime': return arr.sort((a, b) => b.playSeconds - a.playSeconds);
+    case 'added': return arr.sort((a, b) => b.addedAt - a.addedAt);
+    default: return arr.sort((a, b) => (b.lastPlayedAt || b.addedAt) - (a.lastPlayedAt || a.addedAt));
+  }
+}
+
+function visibleGames() {
+  let list = S.games;
+  if (S.filter === 'favorites') list = list.filter(g => g.favorite);
+  if (S.filter === 'recent') list = list.filter(g => g.lastPlayedAt > 0);
+  if (S.filter === 'running') list = list.filter(g => g.running);
+  if (S.tag) list = list.filter(g => (g.tags || []).includes(S.tag));
+  const q = S.query.trim().toLowerCase();
+  if (q) {
+    list = list.filter(g =>
+      g.name.toLowerCase().includes(q) ||
+      (g.tags || []).some(x => x.toLowerCase().includes(q)) ||
+      (g.exePath || '').toLowerCase().includes(q));
+  }
+  return sortGames(list);
+}
+
+/* ---------- messages ---------- */
+function onMessage(msg) {
+  if (!msg || !msg.type) return;
+  switch (msg.type) {
+    case 'state': applyState(msg.data); break;
+    case 'scan': onScan(msg); break;
+    case 'toast': toast(t('toast.' + msg.code), 'ok'); break;
+    case 'added':
+      toast(msg.count === 1 ? t('toast.added') : t('toast.addedMany', { n: msg.count }));
+      break;
+    case 'removed': toast(t('toast.removed'), 'info'); break;
+    case 'session': {
+      const g = S.games.find(x => x.id === msg.id);
+      toast(t('toast.session', { name: g ? g.name : '', min: Math.max(1, Math.round(msg.seconds / 60)) }), 'info');
+      break;
+    }
+    case 'error': toast(t('toast.error', { msg: msg.message }), 'error'); break;
+    case 'refresh': break;
+  }
+}
+
+function applyState(data) {
+  S.games = data.games || [];
+  S.settings = { ...S.settings, ...(data.settings || {}) };
+  S.version = data.version || '';
+  S.dataDir = data.dataDir || '';
+  S.steam = !!data.steam;
+  S.repo = data.repo || '';
+  S.update = data.update || null;
+  if (data.settings?.sort) S.sort = data.settings.sort;
+
+  const wanted = S.settings.language && S.settings.language !== 'auto'
+    ? S.settings.language
+    : ((navigator.language || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en');
+  if (wanted !== LANG) { LANG = wanted; document.documentElement.lang = LANG; }
+  if (S.settings.accent) document.documentElement.dataset.accent = S.settings.accent;
+
+  if (S.pendingEditId) {
+    const pid = S.pendingEditId;
+    S.pendingEditId = null;
+    render();
+    if (S.modal?.type === 'edit') openEditModal(pid);
+    return;
+  }
+
+  if (S.pendingGame) {
+    if (S.games.some(g => g.id === S.pendingGame)) S.detailId = S.pendingGame;
+    S.pendingGame = null;
+  }
+  if (!S.detailId || !S.games.some(g => g.id === S.detailId)) S.detailId = null;
+
+  $('#ver').textContent = S.version || '';
+  applyStaticText();
+  render();
+  renderRailExtras();
+  maybeWelcome();
+}
+
+function maybeWelcome() {
+  if (S.settings.onboarded || S.games.length) return;
+  if (S.modal?.type === 'welcome') return;
+  openWelcome();
+}
+
+/* ---------- render ---------- */
+function applyStaticText() {
+  $('#search').placeholder = t('search.placeholder');
+  $('.brand-sub').textContent = t('brand.sub');
+  $$('.rail-action[data-act="add"] span').forEach(el => el.textContent = t('act.add'));
+  $$('.rail-action[data-act="import"] span').forEach(el => el.textContent = t('act.import'));
+  $$('.rail-mini[data-act="settings"] span').forEach(el => el.textContent = t('act.settings'));
+}
+
+function render() {
+  renderNav();
+  if (S.detailId) renderDetail(); else renderLibrary();
+  renderNowPlaying();
+}
+
+function renderNav() {
+  const counts = {
+    all: S.games.length,
+    favorites: S.games.filter(g => g.favorite).length,
+    recent: S.games.filter(g => g.lastPlayedAt > 0).length,
+    running: S.games.filter(g => g.running).length
+  };
+  const item = (key, label, icon) => `
+    <button class="nav-item ${S.filter === key && !S.detailId ? 'active' : ''}" data-filter="${key}">
+      ${icon}<span>${label}</span><span class="nav-count">${counts[key] ?? ''}</span>
+    </button>`;
+
+  $('#nav').innerHTML = `
+    <span class="nav-label">${t('nav.library')}</span>
+    ${item('all', t('nav.all'), ICON.grid)}
+    ${item('favorites', t('nav.favorites'), ICON.star)}
+    ${item('recent', t('nav.recent'), ICON.clock)}
+    ${counts.running ? item('running', t('nav.playing'), ICON.play) : ''}`;
+}
+
+function cardHtml(g, index) {
+  const badge = g.running
+    ? `<div class="card-badge live"><span class="pulse"></span>${t('nav.playing').toLowerCase()}</div>`
+    : (g.playSeconds ? `<div class="card-badge">${fmtPlay(g.playSeconds)}</div>` : '');
+
+  const meta = g.running
+    ? `<span style="color:var(--accent)">${t('card.running')}</span>`
+    : `<span>${g.lastPlayedAt ? t('card.last', { when: fmtWhen(g.lastPlayedAt) }) : t('card.never')}</span>`;
+
+  return `
+  <article class="card" data-open="${g.id}" tabindex="0" role="button" aria-label="${esc(g.name)}"
+           style="animation-delay:${Math.min(index * 26, 320)}ms">
+    <div class="card-poster">
+      ${coverArt(g)}
+      <button class="card-fav ${g.favorite ? 'on' : ''}" data-fav="${g.id}" title="${t('detail.favorite')}">
+        <svg viewBox="0 0 24 24"><path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>
+      </button>
+      ${badge}
+      <button class="card-quick" data-play="${g.id}" title="${g.running ? t('detail.open') : t('detail.play')}">
+        ${g.running ? ICON.play : ICON.play}
+      </button>
+    </div>
+    <div class="card-name">${esc(g.name)}</div>
+    <div class="card-meta">${meta}</div>
+  </article>`;
+}
+
+function renderLibrary() {
+  const content = $('#content');
+  content.classList.remove('no-pad');
+  const list = visibleGames();
+
+  if (!S.games.length) {
+    content.innerHTML = `
+      <div class="empty">
+        <div class="empty-ghosts"><div class="ghost"></div><div class="ghost"></div><div class="ghost"></div></div>
+        <h2>${t('empty.title')}</h2>
+        <p>${t('empty.text')}</p>
+        <div class="empty-actions">
+          <button class="btn solid" data-act="add">${ICON.plus}${t('empty.add')}</button>
+          <button class="btn" data-act="import">${ICON.download}${t('empty.find')}</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const tags = [...new Set(S.games.flatMap(g => g.tags || []))].slice(0, 12);
+  content.innerHTML = `
+    <div class="lib-head">
+      <h1 class="lib-title">${t('lib.' + S.filter)}</h1>
+      <span class="lib-count">${list.length}</span>
+      <div class="lib-tools">
+        <select class="select" id="sortSelect" aria-label="${t('sort.recent')}">
+          <option value="recent"${S.sort === 'recent' ? ' selected' : ''}>${t('sort.recent')}</option>
+          <option value="alpha"${S.sort === 'alpha' ? ' selected' : ''}>${t('sort.alpha')}</option>
+          <option value="playtime"${S.sort === 'playtime' ? ' selected' : ''}>${t('sort.playtime')}</option>
+          <option value="added"${S.sort === 'added' ? ' selected' : ''}>${t('sort.added')}</option>
+        </select>
+      </div>
+    </div>
+    ${tags.length ? `<div class="tag-row">
+      <button class="chip ${!S.tag ? 'on' : ''}" data-tag="">${t('lib.all')}</button>
+      ${tags.map(x => `<button class="chip ${S.tag === x ? 'on' : ''}" data-tag="${esc(x)}">${esc(x)}</button>`).join('')}
+    </div>` : ''}
+    <div class="grid">
+      ${list.map((g, i) => cardHtml(g, i)).join('')}
+      ${['all', 'recent'].includes(S.filter) && !S.query ? `<button class="card add-tile" data-act="add" style="animation-delay:${Math.min(list.length * 26, 320)}ms">
+        <div class="add-poster"><span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+        <div class="card-name">${t('tile.add')}</div>
+        <div class="card-meta">${t('tile.addHint')}</div>
+      </button>` : ''}
+    </div>
+    ${list.length === 0 ? `<div class="empty" style="padding-top:24px">
+        <h2 style="font-size:22px">${t('empty.filtered.title')}</h2>
+        <p>${t('empty.filtered.text')}</p>
+      </div>` : ''}`;
+}
+
+function renderDetail() {
+  const g = S.games.find(x => x.id === S.detailId);
+  if (!g) { S.detailId = null; renderLibrary(); return; }
+
+  const content = $('#content');
+  content.classList.add('no-pad');
+  content.scrollTop = 0;
+
+  const art = g.hero || g.cover;
+  const heroArt = art ? `<img class="art" src="${esc(art)}" alt="" draggable="false">` : genPoster(g.name);
+  const title = g.logo
+    ? `<img class="hero-logo" src="${esc(g.logo)}" alt="${esc(g.name)}">`
+    : `<h1 class="hero-title">${esc(g.name)}</h1>`;
+
+  const live = g.running
+    ? `<span class="live"><span class="pulse" style="width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block"></span>${t('nav.playing').toLowerCase()} <span class="js-timer" data-started="${g.startedAt}">00:00</span></span><span class="sep"></span>`
+    : '';
+
+  const related = S.games.filter(x => x.id !== g.id).slice(0, 7);
+  const launches = `${g.launchCount || 0} ${plural('запуск|запуска|запусков', g.launchCount || 0)}`;
+  const launchLabel = LANG === 'ru' ? launches : `${g.launchCount || 0}`;
+
+  content.innerHTML = `
+    <div class="detail">
+      <div class="detail-hero">
+        ${heroArt}
+        <button class="back-btn" data-act="back">${ICON.chevronLeft}${t('detail.back')}</button>
+        <div class="hero-inner">
+          ${title}
+          <div class="hero-meta">
+            ${live}
+            <span>${g.playSeconds ? t('play.inGame', { time: fmtPlay(g.playSeconds) }) : t('play.none')}</span>
+            <span class="sep"></span>
+            <span>${fmtWhen(g.lastPlayedAt)}</span>
+            <span class="sep"></span>
+            <span>${launchLabel}</span>
+          </div>
+          <div class="hero-actions">
+            <button class="play-btn" data-play="${g.id}">
+              ${ICON.play}${g.running ? t('detail.open') : t('detail.play')}
+            </button>
+            <button class="icon-btn ${g.favorite ? 'on' : ''}" data-fav="${g.id}" title="${t('detail.favorite')}">${ICON.star}</button>
+            <button class="icon-btn" data-act="folder" data-id="${g.id}" title="${t('detail.folder')}">${ICON.folder}</button>
+            <button class="icon-btn" data-act="edit" data-id="${g.id}" title="${t('detail.edit')}">${ICON.pencil}</button>
+            <button class="icon-btn" data-act="remove" data-id="${g.id}" title="${t('detail.remove')}">${ICON.trash}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-body">
+        <div>
+          <div class="section-label">${t('detail.about')}</div>
+          <p class="desc">${t('detail.aboutDefault')}</p>
+          ${g.tags?.length ? `<div class="tag-list">${g.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>` : ''}
+          <div class="section-label" style="margin-top:26px">${t('detail.location')}</div>
+          <p class="desc mono">${esc(g.exePath || '—')}</p>
+          ${g.args ? `<div class="section-label">${t('detail.args')}</div><p class="desc mono">${esc(g.args)}</p>` : ''}
+        </div>
+        <div>
+          <div class="section-label">${t('detail.stats')}</div>
+          <div class="stats">
+            <div class="stat"><span class="k">${t('stat.total')}</span><span class="v ${g.running ? 'accent' : ''}">${fmtPlay(g.playSeconds)}</span></div>
+            <div class="stat"><span class="k">${t('stat.last')}</span><span class="v">${fmtWhen(g.lastPlayedAt)}</span></div>
+            <div class="stat"><span class="k">${t('stat.launches')}</span><span class="v">${launchLabel}</span></div>
+            <div class="stat"><span class="k">${t('stat.added')}</span><span class="v">${new Date(g.addedAt).toLocaleDateString(LANG === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
+            <div class="stat"><span class="k">${t('stat.source')}</span><span class="v">${t('source.' + (g.source || 'manual'))}</span></div>
+          </div>
+        </div>
+      </div>
+
+      ${related.length ? `<div class="related">
+        <div class="section-label">${t('detail.more')}</div>
+        <div class="related-grid">
+          ${related.map(r => `<button class="mini" data-open="${r.id}">
+            <div class="mini-poster">${coverArt(r)}</div>
+            <div class="mini-name">${esc(r.name)}</div>
+          </button>`).join('')}
+        </div>
+      </div>` : ''}
+    </div>`;
+}
+
+function renderNowPlaying() {
+  const el = $('#nowplay');
+  const running = S.games.filter(g => g.running);
+  if (!running.length) { el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  const g = running[0];
+  el.innerHTML = `<span class="pulse"></span><span class="np-name">${esc(g.name)}</span>
+    <span class="np-time js-timer" data-started="${g.startedAt}">00:00</span>`;
+}
+
+function renderRailExtras() {
+  const chip = $('#updateChip');
+  if (S.update) {
+    chip.hidden = false;
+    chip.innerHTML = `${ICON.download}<span>${t('update.available', { n: S.update.version })}</span>`;
+  } else {
+    chip.hidden = true;
+  }
+  const gh = $('#githubBtn');
+  if (gh) gh.title = t('github.star');
+}
+
+setInterval(() => {
+  $$('.js-timer').forEach(el => {
+    const started = Number(el.dataset.started) || 0;
+    el.textContent = fmtClock((Date.now() - started) / 1000);
+  });
+}, 1000);
+
+/* ---------- toasts ---------- */
+function toast(text, kind = 'ok') {
+  const box = $('#toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.textContent = text;
+  box.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 220); }, 3200);
+}
+
+/* ---------- modal shell ---------- */
+function openModal(html, cls = '', type = null) {
+  const root = $('#modalRoot');
+  root.innerHTML = `<div class="modal-backdrop" data-close></div><div class="modal ${cls}">${html}</div>`;
+  root.classList.add('open');
+  S.modal = type ? { type } : null;
+}
+function closeModal() {
+  const root = $('#modalRoot');
+  root.classList.remove('open');
+  root.innerHTML = '';
+  S.modal = null;
+}
+const modalHead = (title, sub) => `<div class="modal-head"><div><h3>${esc(title)}</h3>${sub ? `<p>${esc(sub)}</p>` : ''}</div>
+    <button class="modal-close" data-close aria-label="close">${ICON.close}</button></div>`;
+
+/* ---------- welcome ---------- */
+function openWelcome() {
+  openModal(`
+    <div class="welcome">
+      <div class="welcome-mark">${ICON.logo}</div>
+      <h2>${t('welcome.title')}</h2>
+      <p>${t('welcome.text')}</p>
+      <div class="welcome-actions">
+        <button class="btn solid" data-act="import">${ICON.download}${t('welcome.find')}</button>
+        <button class="btn" data-act="add">${ICON.plus}${t('welcome.manual')}</button>
+      </div>
+      <button class="welcome-skip" data-act="onboard">${t('welcome.skip')}</button>
+    </div>`, 'welcome-modal', 'welcome');
+}
+
+/* ---------- import ---------- */
+function openImportModal(source = 'steam') {
+  S.imp = { source, items: null, loading: true, sel: new Set(), cancelled: false };
+  renderImportModal();
+  bridge.send('scan', { source });
+}
+
+function renderImportModal() {
+  const imp = S.imp;
+  const sources = [
+    ['steam', t('import.steam')],
+    ['epic', t('import.epic')],
+    ['gog', t('import.gog')],
+    ['folder', t('import.folder')]
+  ];
+
+  let body;
+  if (imp.loading) {
+    body = `<p class="desc">${t('import.scanning')}</p>`;
+  } else if (!imp.items || !imp.items.length) {
+    body = `<p class="desc">${imp.cancelled ? t('import.cancelled') : t('import.none')}</p>`;
+  } else {
+    const fresh = imp.items.filter(i => !i.existing);
+    const chosen = fresh.filter(i => imp.sel.has(i.key)).length;
+    body = `
+      <div class="scan-toolbar">
+        <button class="btn" data-scan-all>${chosen === fresh.length && fresh.length ? t('import.clear') : t('import.selectAll')}</button>
+        <span class="hint">${fresh.length ? fresh.length - chosen : 0}</span>
+      </div>
+      <div class="scan-list">${imp.items.map(i => `
+        <div class="scan-row ${i.existing ? 'disabled' : ''} ${imp.sel.has(i.key) ? 'on' : ''}" data-scan="${esc(i.key)}">
+          <div class="check">${ICON.check}</div>
+          <div class="scan-thumb">${i.cover ? `<img src="${esc(i.cover)}" alt="" loading="lazy">` : genPoster(i.name)}</div>
+          <div class="scan-info">
+            <div class="scan-name">${esc(i.name)} ${i.existing ? `<span style="color:var(--dim);font-weight:500">· ${t('import.already')}</span>` : ''}</div>
+            <div class="scan-path">${esc(i.exePath)}</div>
+          </div>
+          <div class="scan-size">${fmtSize(i.size)}</div>
+        </div>`).join('')}</div>`;
+  }
+
+  const fresh = (imp.items || []).filter(i => !i.existing);
+  const chosen = fresh.filter(i => imp.sel.has(i.key)).length;
+
+  openModal(`
+    ${modalHead(t('import.title'), t('import.sub'))}
+    <div class="modal-body">
+      <div class="source-row">
+        ${sources.map(([key, label]) => `<button class="chip ${imp.source === key ? 'on' : ''}" data-source="${key}">${label}</button>`).join('')}
+      </div>
+      ${body}
+    </div>
+    <div class="modal-foot">
+      <span class="hint muted">${t('import.hint')}</span>
+      <div class="spacer"></div>
+      <button class="btn" data-close>${t('import.cancel')}</button>
+      <button class="btn solid" data-scan-add ${chosen ? '' : 'disabled'}>${t('import.add')}${chosen ? ' · ' + chosen : ''}</button>
+    </div>`, '', 'import');
+}
+
+function onScan(msg) {
+  if (S.modal?.type !== 'import') return;
+  S.imp.loading = false;
+  S.imp.cancelled = !!msg.cancelled;
+  S.imp.items = msg.items || [];
+  S.imp.sel = new Set(S.imp.items.filter(i => !i.existing).map(i => i.key));
+  renderImportModal();
+}
+
+/* ---------- edit ---------- */
+function openEditModal(id) {
+  const g = S.games.find(x => x.id === id);
+  if (!g) return;
+
+  openModal(`
+    ${modalHead(t('edit.title'), g.name)}
+    <div class="modal-body">
+      <div class="field"><label>${t('edit.name')}</label><input class="input" id="fName" value="${esc(g.name)}"></div>
+      <div class="row2">
+        <div class="field"><label>${t('edit.args')}</label><input class="input" id="fArgs" value="${esc(g.args || '')}" placeholder="-windowed -novid"></div>
+        <div class="field"><label>${t('edit.tags')}</label><input class="input" id="fTags" value="${esc((g.tags || []).join(', '))}" placeholder="co-op, shooter"></div>
+      </div>
+      <div class="field"><label>${t('edit.file')}</label><input class="input" id="fPath" value="${esc(g.exePath)}" readonly></div>
+      <div class="field" style="margin-bottom:6px">
+        <label>${t('edit.cover')}</label>
+        <div class="cover-row">
+          <button class="btn" data-act="cover" data-id="${g.id}">${ICON.pencil}${t('edit.pick')}</button>
+          <button class="btn" data-act="findArt" data-id="${g.id}">${ICON.download}${t('edit.find')}</button>
+          ${g.cover ? `<button class="btn" data-act="clearCover" data-id="${g.id}">${t('edit.reset')}</button>` : ''}
+          <span class="hint muted">${t('edit.coverHint')}</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn danger" data-act="askRemove" data-id="${g.id}">${t('edit.delete')}</button>
+      <div class="spacer"></div>
+      <button class="btn" data-close>${t('edit.cancel')}</button>
+      <button class="btn solid" data-act="saveEdit" data-id="${g.id}">${t('edit.save')}</button>
+    </div>`, '', 'edit');
+}
+
+function openRemoveConfirm(id) {
+  const g = S.games.find(x => x.id === id);
+  if (!g) return;
+  openModal(`
+    ${modalHead(t('edit.confirmTitle'), t('edit.confirmText'))}
+    <div class="modal-body"><p class="desc">«${esc(g.name)}» — ${t('edit.confirmSub')}</p></div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn" data-act="edit" data-id="${g.id}">${t('edit.cancel')}</button>
+      <button class="btn danger" data-do-remove="${g.id}">${t('edit.confirm')}</button>
+    </div>`, 'sm', 'confirm');
+}
+
+/* ---------- settings ---------- */
+function openSettings() {
+  const accents = [
+    ['lime', '#C9F94F'], ['magma', '#FF6433'], ['cyber', '#36D9FF'], ['bloom', '#FF6FB4']
+  ];
+  const langs = [['auto', t('lang.auto')], ['ru', t('lang.ru')], ['en', t('lang.en')]];
+  const s = S.settings;
+
+  openModal(`
+    ${modalHead(t('settings.title'), 'ORBIT ' + (S.version ? 'v' + S.version : ''))}
+    <div class="modal-body">
+      <div class="set-group">
+        <div class="section-label">${t('settings.accent')}</div>
+        <div class="swatches">
+          ${accents.map(([key, color]) => `<button class="swatch ${s.accent === key ? 'on' : ''}" data-accent="${key}" title="${key}"><span style="background:${color}"></span></button>`).join('')}
+        </div>
+      </div>
+
+      <div class="set-group">
+        <div class="section-label">${t('settings.language')}</div>
+        <div class="segmented">
+          ${langs.map(([key, label]) => `<button class="seg ${(s.language || 'auto') === key ? 'on' : ''}" data-lang="${key}">${esc(label)}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="set-group">
+        <div class="section-label">${t('settings.behavior')}</div>
+        <div class="toggle-row">
+          <div><div class="t">${t('settings.minimize')}</div><div class="sub">${t('settings.minimizeSub')}</div></div>
+          <button class="toggle ${s.minimizeOnLaunch ? 'on' : ''}" data-toggle="minimizeOnLaunch"></button>
+        </div>
+      </div>
+
+      <div class="set-group">
+        <div class="section-label">${t('settings.updates')}</div>
+        <div class="toggle-row">
+          <div><div class="t">${t('settings.check')}</div><div class="sub">GitHub · ${esc(S.repo.replace('https://github.com/', ''))}</div></div>
+          <button class="toggle ${s.checkUpdates ? 'on' : ''}" data-toggle="checkUpdates"></button>
+        </div>
+        <div style="margin-top:6px"><button class="btn" data-act="checkUpdate">${ICON.download}${t('settings.checkNow')}</button></div>
+      </div>
+
+      <div class="set-group">
+        <div class="section-label">${t('settings.data')}</div>
+        <div class="kv">${t('settings.dataHint')}</div>
+        <div class="kv"><b style="word-break:break-all">${esc(S.dataDir || '%APPDATA%/Orbit')}</b></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" data-act="openData">${ICON.folder}${t('settings.openData')}</button>
+          <button class="btn" data-act="github">${ICON.github}${t('settings.github')}</button>
+        </div>
+      </div>
+
+      <div class="set-group">
+        <div class="section-label">${t('settings.hotkeys')}</div>
+        <div class="kv"><b>Ctrl K</b> — ${t('settings.hkSearch')}</div>
+        <div class="kv"><b>Enter</b> — ${t('settings.hkPlay')}</div>
+        <div class="kv"><b>Esc</b> — ${t('settings.hkBack')}</div>
+      </div>
+
+      <div class="set-group">
+        <div class="section-label">${t('settings.about')}</div>
+        <div class="kv">${t('settings.version')}: <b>${esc(S.version)}</b></div>
+        <div class="kv">WebView2 · .NET · HTML/CSS/JS · MIT</div>
+      </div>
+    </div>
+    <div class="modal-foot"><div class="spacer"></div><button class="btn solid" data-close>${t('settings.done')}</button></div>`, 'sm', 'settings');
+}
+
+/* ---------- actions ---------- */
+function playGame(id) {
+  const g = S.games.find(x => x.id === id);
+  if (!g) return;
+  bridge.send(g.running ? 'focus' : 'launch', { id });
+}
+
+function toggleFav(id) {
+  const g = S.games.find(x => x.id === id);
+  if (!g) return;
+  g.favorite = !g.favorite;
+  bridge.send('update', { id, favorite: g.favorite });
+  render();
+}
+
+function saveSettings(patch) {
+  Object.assign(S.settings, patch);
+  bridge.send('saveSettings', patch);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const tgt = e.target;
+
+  const win = tgt.closest('[data-win]');
+  if (win) { bridge.send(win.dataset.win); return; }
+
+  if (tgt.closest('[data-close]')) { closeModal(); return; }
+
+  const filter = tgt.closest('[data-filter]');
+  if (filter) { S.filter = filter.dataset.filter; S.detailId = null; render(); return; }
+
+  const tag = tgt.closest('[data-tag]');
+  if (tag) { S.tag = tag.dataset.tag; render(); return; }
+
+  const play = tgt.closest('[data-play]');
+  if (play) { e.stopPropagation(); playGame(play.dataset.play); return; }
+
+  const fav = tgt.closest('[data-fav]');
+  if (fav) { e.stopPropagation(); toggleFav(fav.dataset.fav); return; }
+
+  const open = tgt.closest('[data-open]');
+  if (open) { S.detailId = open.dataset.open; render(); return; }
+
+  const src = tgt.closest('[data-source]');
+  if (src) {
+    const source = src.dataset.source;
+    S.imp = { source, items: null, loading: true, sel: new Set(), cancelled: false };
+    renderImportModal();
+    bridge.send('scan', { source });
+    return;
+  }
+
+  const act = tgt.closest('[data-act]');
+  if (act) {
+    const id = act.dataset.id;
+    const a = act.dataset.act;
+    if (a === 'add') bridge.send('addGames');
+    else if (a === 'import') openImportModal('steam');
+    else if (a === 'settings') openSettings();
+    else if (a === 'back') { S.detailId = null; render(); }
+    else if (a === 'folder') bridge.send('openFolder', { id });
+    else if (a === 'edit') openEditModal(id);
+    else if (a === 'remove') openRemoveConfirm(id);
+    else if (a === 'askRemove') openRemoveConfirm(id);
+    else if (a === 'cover') { S.pendingEditId = id; bridge.send('setCover', { id }); }
+    else if (a === 'findArt') { S.pendingEditId = id; bridge.send('fetchArt', { id }); }
+    else if (a === 'clearCover') { S.pendingEditId = id; bridge.send('clearCover', { id }); }
+    else if (a === 'openData') bridge.send('openDataDir');
+    else if (a === 'github') bridge.send('openUrl', { url: S.repo });
+    else if (a === 'onboard') { saveSettings({ onboarded: true }); closeModal(); }
+    else if (a === 'checkUpdate') bridge.send('checkUpdate');
+    else if (a === 'saveEdit') {
+      const name = $('#fName').value.trim();
+      const args = $('#fArgs').value;
+      const tags = $('#fTags').value.split(',').map(x => x.trim()).filter(Boolean);
+      bridge.send('update', { id, name, args, tags });
+      closeModal();
+      toast(t('toast.saved'));
+    }
+    return;
+  }
+
+  const rm = tgt.closest('[data-do-remove]');
+  if (rm) { bridge.send('remove', { id: rm.dataset.doRemove }); S.detailId = null; closeModal(); return; }
+
+  const accent = tgt.closest('.swatch[data-accent]');
+  if (accent) {
+    const key = accent.dataset.accent;
+    document.documentElement.dataset.accent = key;
+    saveSettings({ accent: key });
+    openSettings();
+    return;
+  }
+
+  const langBtn = tgt.closest('[data-lang]');
+  if (langBtn) {
+    const lang = langBtn.dataset.lang;
+    saveSettings({ language: lang });
+    LANG = lang === 'auto' ? ((navigator.language || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en') : lang;
+    document.documentElement.lang = LANG;
+    applyStaticText();
+    render();
+    openSettings();
+    return;
+  }
+
+  const toggle = tgt.closest('[data-toggle]');
+  if (toggle) {
+    const key = toggle.dataset.toggle;
+    S.settings[key] = !S.settings[key];
+    saveSettings({ [key]: S.settings[key] });
+    toggle.classList.toggle('on', S.settings[key]);
+    return;
+  }
+
+  const scanRow = tgt.closest('[data-scan]');
+  if (scanRow && !scanRow.classList.contains('disabled')) {
+    const key = scanRow.dataset.scan;
+    S.imp.sel.has(key) ? S.imp.sel.delete(key) : S.imp.sel.add(key);
+    renderImportModal();
+    return;
+  }
+
+  const scanAll = tgt.closest('[data-scan-all]');
+  if (scanAll) {
+    const fresh = (S.imp.items || []).filter(i => !i.existing);
+    const allOn = fresh.length && fresh.every(i => S.imp.sel.has(i.key));
+    S.imp.sel = allOn ? new Set() : new Set(fresh.map(i => i.key));
+    renderImportModal();
+    return;
+  }
+
+  const scanAdd = tgt.closest('[data-scan-add]');
+  if (scanAdd) {
+    bridge.send('addScanned', { keys: [...S.imp.sel] });
+    closeModal();
+    return;
+  }
+
+  const upd = tgt.closest('[data-update]');
+  if (upd && S.update) { bridge.send('openUrl', { url: S.update.url }); return; }
+
+  const gh = tgt.closest('[data-github]');
+  if (gh) { bridge.send('openUrl', { url: S.repo }); return; }
+});
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'sortSelect') {
+    S.sort = e.target.value;
+    saveSettings({ sort: S.sort });
+    render();
+  }
+});
+
+/* search */
+const searchInput = $('#search');
+searchInput.addEventListener('input', () => {
+  S.query = searchInput.value;
+  if (S.detailId) S.detailId = null;
+  renderLibrary();
+});
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { searchInput.value = ''; S.query = ''; searchInput.blur(); render(); }
+});
+
+/* keyboard */
+document.addEventListener('keydown', e => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); searchInput.focus(); searchInput.select(); return; }
+
+  const onField = e.target instanceof Element && e.target.matches('input,textarea,select');
+  if (e.key === '/' && document.activeElement !== searchInput && !onField) {
+    e.preventDefault(); searchInput.focus(); return;
+  }
+  if (e.key === 'Escape') {
+    if ($('#modalRoot').classList.contains('open')) { closeModal(); return; }
+    if (S.detailId) { S.detailId = null; render(); return; }
+    if (S.query) { S.query = ''; searchInput.value = ''; render(); }
+    return;
+  }
+  if (e.key === 'Enter') {
+    if (onField) return;
+    if (document.activeElement && document.activeElement.closest('.card')) return;
+    const target = S.detailId ? S.games.find(g => g.id === S.detailId) : visibleGames()[0];
+    if (target) playGame(target.id);
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const card = e.target.closest && e.target.closest('.card');
+  if (card) {
+    e.preventDefault();
+    S.detailId = card.dataset.open;
+    render();
+  }
+});
+
+/* window dragging */
+document.addEventListener('mousedown', e => {
+  if (e.button !== 0) return;
+  const drag = e.target.closest('[data-drag]');
+  if (!drag) return;
+  if (e.target.closest('button,input,select,a')) return;
+  bridge.send('drag');
+});
+document.addEventListener('dblclick', e => {
+  const drag = e.target.closest('[data-drag]');
+  if (drag && !e.target.closest('button,input')) { bridge.send('maximize'); return; }
+  const card = e.target.closest('.card[data-open]');
+  if (card) playGame(card.dataset.open);
+});
+
+/* ============================================================
+   demo mode (browser preview)
+   ============================================================ */
+const demo = (() => {
+  const params = new URLSearchParams(location.search);
+  const dataBase = params.get('data');
+  const names = [
+    ['ARC Raiders', 3, 18400, 12, true],
+    ['Red Dead Redemption 2', 0, 312000, 41],
+    ['The Witcher 3: Wild Hunt', 0, 176000, 22],
+    ['Atomic Heart', 0, 42000, 9],
+    ['RUST', 0, 98000, 33],
+    ['Phasmophobia', 0, 7600, 6],
+    ['STALCRAFT', 0, 0, 0],
+    ['HITMAN World of Assassination', 0, 21000, 5]
+  ];
+  let games = names.map(([name, fav, play, count, running], i) => ({
+    id: 'demo' + i, name,
+    exePath: 'D:\\SteamLibrary\\steamapps\\common\\' + name + '\\game.exe',
+    args: '', cover: null, hero: null, logo: null, icon: null, coverAspect: null,
+    tags: i % 3 === 0 ? ['co-op', 'shooter'] : (i % 3 === 1 ? ['story'] : []),
+    favorite: !!fav,
+    addedAt: Date.now() - (i + 2) * 864e5,
+    lastPlayedAt: play ? Date.now() - i * 36e5 - 6e5 : 0,
+    playSeconds: play, launchCount: count, steamAppId: '1' + i, source: 'steam',
+    running: !!running, startedAt: running ? Date.now() - 64000 : 0
+  }));
+  const empty = params.get('demo') === 'empty';
+  const media = (rel) => rel ? dataBase + '/' + rel : null;
+
+  const boot = async () => {
+    if (!dataBase) return;
+    try {
+      const lib = await (await fetch(dataBase + '/library.json')).json();
+      games = (lib.games || []).map(g => ({
+        ...g, cover: media(g.cover), hero: media(g.hero), logo: media(g.logo), icon: media(g.icon)
+      }));
+    } catch (e) { console.warn('demo data failed', e); }
+  };
+
+  const scanItems = (source) => [
+    { key: source + '1', name: 'Black Myth: Wukong', exePath: 'D:\\Games\\BlackMythWukong\\b1-Win64-Shipping.exe', size: 128849018880, cover: null, existing: false, source },
+    { key: source + '2', name: 'ELDEN RING', exePath: 'D:\\Games\\ELDEN RING\\eldenring.exe', size: 64424509440, cover: null, existing: false, source },
+    { key: source + '3', name: 'Cyberpunk 2077', exePath: 'D:\\Games\\Cyberpunk 2077\\Cyberpunk2077.exe', size: 96636764160, cover: null, existing: false, source },
+    { key: source + '4', name: 'ARC Raiders', exePath: 'D:\\Games\\ARC Raiders\\PioneerGame.exe', size: 88516272984, cover: null, existing: true, source }
+  ];
+
+  const state = () => ({
+    type: 'state',
+    data: {
+      games: empty ? [] : games,
+      settings: { accent: 'lime', sort: 'recent', minimizeOnLaunch: false, language: 'auto', checkUpdates: true, onboarded: !!dataBase || !empty },
+      version: '1.1.0',
+      dataDir: 'C:\\Users\\fezir\\AppData\\Roaming\\Orbit',
+      steam: true,
+      repo: 'https://github.com/feziriwe-f1/orbit-launcher',
+      update: null
+    }
+  });
+
+  return {
+    handle(cmd, extra) {
+      if (cmd === 'ready') { boot().then(() => onMessage(state())); return; }
+      if (cmd === 'scan') {
+        const source = (extra && extra.source) || 'steam';
+        if (source === 'folder') { onMessage({ type: 'scan', source, items: [], cancelled: true }); return; }
+        setTimeout(() => onMessage({ type: 'scan', source, items: scanItems(source) }), 450);
+        return;
+      }
+      if (cmd === 'launch' || cmd === 'addGames') { toast('Works only inside the ORBIT app', 'info'); return; }
+      if (['addScanned', 'saveSettings', 'update', 'drag', 'focus', 'minimize', 'maximize',
+        'openFolder', 'openDataDir', 'clearCover', 'setCover', 'fetchArt', 'openUrl', 'checkUpdate'].includes(cmd)) return;
+    }
+  };
+})();
+
+/* deep links: index.html#game=<id> | #import | #settings */
+function applyRoute() {
+  const h = location.hash.replace(/^#/, '');
+  if (!h) return;
+  const [key, value] = h.split('=');
+  if (key === 'game' && value) {
+    const id = decodeURIComponent(value);
+    if (S.games.some(g => g.id === id)) { S.detailId = id; render(); }
+    else S.pendingGame = id;
+  } else if (key === 'import') setTimeout(() => openImportModal('steam'), 60);
+  else if (key === 'settings') setTimeout(openSettings, 60);
+  else if (key === 'welcome') setTimeout(openWelcome, 60);
+}
+window.addEventListener('hashchange', () => { S.detailId = null; applyRoute(); render(); });
+
+bridge.send('ready');
+setTimeout(applyRoute, 120);
