@@ -154,7 +154,27 @@ const I18N = {
     'edit.adminSub': 'UAC будет спрашивать при каждом запуске',
     'rail.star': 'Звезда на GitHub',
     'settings.title': 'Настройки',
-    'settings.accent': 'Акцент интерфейса',
+    'settings.accent': 'Акцент',
+    'settings.theme': 'Тема',
+    'settings.background': 'Фон окна',
+    'settings.bgPick': 'Выбрать картинку',
+    'settings.bgClear': 'Убрать',
+    'settings.shape': 'Форма и плотность',
+    'settings.radius': 'Скругление',
+    'settings.density': 'Плотность',
+    'density.compact': 'Плотно',
+    'density.cozy': 'Обычно',
+    'density.roomy': 'Просторно',
+    'settings.motion': 'Анимации интерфейса',
+    'settings.motionSub': 'Выключи, если хочется тише и быстрее',
+    'settings.badges': 'Время в игре на постерах',
+    'settings.badgesSub': 'Маленький значок в углу карточки',
+    'settings.custom': 'Свой цвет',
+    'theme.midnight': 'Midnight',
+    'theme.amoled': 'AMOLED',
+    'theme.graphite': 'Graphite',
+    'theme.ocean': 'Ocean',
+    'theme.terminal': 'Terminal',
     'settings.behavior': 'Поведение',
     'settings.minimize': 'Сворачивать при запуске игры',
     'settings.minimizeSub': 'ORBIT уйдёт в панель задач, как только игра стартует',
@@ -318,7 +338,27 @@ const I18N = {
     'edit.adminSub': 'Windows will ask for permission on every launch',
     'rail.star': 'Star on GitHub',
     'settings.title': 'Settings',
-    'settings.accent': 'Accent color',
+    'settings.accent': 'Accent',
+    'settings.theme': 'Theme',
+    'settings.background': 'Window background',
+    'settings.bgPick': 'Choose image',
+    'settings.bgClear': 'Remove',
+    'settings.shape': 'Shape and density',
+    'settings.radius': 'Corner radius',
+    'settings.density': 'Density',
+    'density.compact': 'Compact',
+    'density.cozy': 'Cozy',
+    'density.roomy': 'Roomy',
+    'settings.motion': 'Interface animations',
+    'settings.motionSub': 'Turn off for a quieter, snappier feel',
+    'settings.badges': 'Playtime on posters',
+    'settings.badgesSub': 'Small badge in the card corner',
+    'settings.custom': 'Custom',
+    'theme.midnight': 'Midnight',
+    'theme.amoled': 'AMOLED',
+    'theme.graphite': 'Graphite',
+    'theme.ocean': 'Ocean',
+    'theme.terminal': 'Terminal',
     'settings.behavior': 'Behavior',
     'settings.minimize': 'Minimize when a game starts',
     'settings.minimizeSub': 'ORBIT drops to the taskbar as soon as the game launches',
@@ -397,6 +437,61 @@ const bridge = {
   }
 };
 if (hasHost()) window.chrome.webview.addEventListener('message', e => onMessage(e.data));
+
+/* ---------- appearance ---------- */
+function hexToRgb(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+  if (!m) return [201, 249, 79];
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function shade(hex, percent) {
+  const [r, g, b] = hexToRgb(hex);
+  const f = 1 + percent / 100;
+  const c = v => Math.max(0, Math.min(255, Math.round(v * f)));
+  return '#' + [c(r), c(g), c(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function mediaUrl(rel) {
+  if (!rel) return null;
+  return 'https://orbit.media/' + String(rel).split('/').map(encodeURIComponent).join('/');
+}
+
+function applyAppearance() {
+  const st = S.settings || {};
+  const root = document.documentElement;
+  const style = root.style;
+  root.dataset.theme = st.theme || 'midnight';
+  root.dataset.accent = st.accent || 'lime';
+
+  if (st.accentColor) {
+    style.setProperty('--accent', st.accentColor);
+    style.setProperty('--accent-2', shade(st.accentColor, -16));
+    style.setProperty('--accent-ink', '#0A0C05');
+  } else {
+    style.removeProperty('--accent');
+    style.removeProperty('--accent-2');
+    style.removeProperty('--accent-ink');
+  }
+
+  const radius = Number.isFinite(st.radius) ? st.radius : 13;
+  style.setProperty('--card-radius', radius + 'px');
+  style.setProperty('--radius', (radius + 5) + 'px');
+
+  const density = st.density || 'cozy';
+  style.setProperty('--card-min', density === 'compact' ? '132px' : density === 'roomy' ? '204px' : '166px');
+  style.setProperty('--grid-gap', density === 'compact' ? '16px 12px' : density === 'roomy' ? '30px 24px' : '24px 18px');
+
+  const bg = st.background ? (hasHost() ? mediaUrl(st.background) : null) : null;
+  if (bg) {
+    style.setProperty('--bg-image', `url('${bg}')`);
+    document.body.classList.remove('no-bg');
+  } else {
+    style.removeProperty('--bg-image');
+    document.body.classList.add('no-bg');
+  }
+
+  root.classList.toggle('motion-off', st.motion === false);
+}
 
 /* ---------- format ---------- */
 function initials(name) {
@@ -533,6 +628,14 @@ function applyState(data) {
     : ((navigator.language || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en');
   if (wanted !== LANG) { LANG = wanted; document.documentElement.lang = LANG; }
   if (S.settings.accent) document.documentElement.dataset.accent = S.settings.accent;
+  applyAppearance();
+
+  if (S.pendingSettings) {
+    S.pendingSettings = false;
+    render();
+    if (S.modal?.type === 'settings') openSettings();
+    return;
+  }
 
   if (S.pendingEditId) {
     const pid = S.pendingEditId;
@@ -606,7 +709,7 @@ function renderNav() {
 function cardHtml(g, index) {
   const badge = g.running
     ? `<div class="card-badge live"><span class="pulse"></span>${t('nav.playing').toLowerCase()}</div>`
-    : (g.playSeconds ? `<div class="card-badge">${fmtPlay(g.playSeconds)}</div>` : '');
+    : (g.playSeconds && S.settings.badges !== false ? `<div class="card-badge">${fmtPlay(g.playSeconds)}</div>` : '');
 
   const meta = g.running
     ? `<span style="color:var(--accent)">${t('card.running')}</span>`
@@ -1064,23 +1167,61 @@ function openSettings() {
   const accents = [
     ['lime', '#C9F94F'], ['magma', '#FF6433'], ['cyber', '#36D9FF'], ['bloom', '#FF6FB4']
   ];
+  const themes = [
+    ['midnight', '#08090C'], ['amoled', '#000000'], ['graphite', '#0F1011'],
+    ['ocean', '#060E16'], ['terminal', '#050806']
+  ];
   const langs = [['auto', t('lang.auto')], ['ru', t('lang.ru')], ['en', t('lang.en')]];
   const s = S.settings;
+  const custom = s.accentColor || '';
 
   openModal(`
     ${modalHead(t('settings.title'), 'ORBIT ' + (S.version ? 'v' + S.version : ''))}
     <div class="modal-body">
       <div class="set-group">
-        <div class="section-label">${t('settings.accent')}</div>
-        <div class="swatches">
-          ${accents.map(([key, color]) => `<button class="swatch ${s.accent === key ? 'on' : ''}" data-accent="${key}" title="${key}"><span style="background:${color}"></span></button>`).join('')}
+        <div class="section-label">${t('settings.theme')}</div>
+        <div class="theme-row">
+          ${themes.map(([key, color]) => `
+            <button class="theme-tile ${(s.theme || 'midnight') === key ? 'on' : ''}" data-theme-pick="${key}" title="${t('theme.' + key)}">
+              <span class="tt-swatch" style="background:${color}"></span>
+              <span class="tt-name">${t('theme.' + key)}</span>
+            </button>`).join('')}
         </div>
       </div>
 
       <div class="set-group">
-        <div class="section-label">${t('settings.language')}</div>
-        <div class="segmented">
-          ${langs.map(([key, label]) => `<button class="seg ${(s.language || 'auto') === key ? 'on' : ''}" data-lang="${key}">${esc(label)}</button>`).join('')}
+        <div class="section-label">${t('settings.accent')}</div>
+        <div class="accent-row">
+          ${accents.map(([key, color]) => `<button class="swatch ${!custom && (s.accent || 'lime') === key ? 'on' : ''}" data-accent="${key}" title="${key}"><span style="background:${color}"></span></button>`).join('')}
+          <label class="accent-custom ${custom ? 'on' : ''}" title="${t('settings.custom')}">
+            <input type="color" id="accentColor" value="${custom || '#C9F94F'}">
+            <span>${t('settings.custom')}</span>
+          </label>
+          ${custom ? `<button class="btn tiny" data-act="resetAccent">×</button>` : ''}
+        </div>
+      </div>
+
+      <div class="set-group">
+        <div class="section-label">${t('settings.background')}</div>
+        <div class="cover-row">
+          <button class="btn" data-act="bgPick">${ICON.pencil}${t('settings.bgPick')}</button>
+          ${s.background ? `<button class="btn" data-act="bgClear">${t('settings.bgClear')}</button>` : ''}
+        </div>
+      </div>
+
+      <div class="set-group">
+        <div class="section-label">${t('settings.shape')}</div>
+        <div class="form-row">
+          <span class="form-label">${t('settings.radius')}</span>
+          <div class="segmented">
+            ${[0, 8, 13, 20].map(r => `<button class="seg ${(s.radius ?? 13) === r ? 'on' : ''}" data-radius="${r}">${r}</button>`).join('')}
+          </div>
+        </div>
+        <div class="form-row">
+          <span class="form-label">${t('settings.density')}</span>
+          <div class="segmented">
+            ${['compact', 'cozy', 'roomy'].map(d => `<button class="seg ${(s.density || 'cozy') === d ? 'on' : ''}" data-density="${d}">${t('density.' + d)}</button>`).join('')}
+          </div>
         </div>
       </div>
 
@@ -1094,12 +1235,27 @@ function openSettings() {
           <div><div class="t">${t('settings.tray')}</div><div class="sub">${t('settings.traySub')}</div></div>
           <button class="toggle ${s.trayOnClose ? 'on' : ''}" data-toggle="trayOnClose"></button>
         </div>
+        <div class="toggle-row">
+          <div><div class="t">${t('settings.motion')}</div><div class="sub">${t('settings.motionSub')}</div></div>
+          <button class="toggle ${s.motion !== false ? 'on' : ''}" data-toggle="motion"></button>
+        </div>
+        <div class="toggle-row">
+          <div><div class="t">${t('settings.badges')}</div><div class="sub">${t('settings.badgesSub')}</div></div>
+          <button class="toggle ${s.badges !== false ? 'on' : ''}" data-toggle="badges"></button>
+        </div>
+      </div>
+
+      <div class="set-group">
+        <div class="section-label">${t('settings.language')}</div>
+        <div class="segmented">
+          ${langs.map(([key, label]) => `<button class="seg ${(s.language || 'auto') === key ? 'on' : ''}" data-lang="${key}">${esc(label)}</button>`).join('')}
+        </div>
       </div>
 
       <div class="set-group">
         <div class="section-label">${t('settings.updates')}</div>
         <div class="toggle-row">
-          <div><div class="t">${t('settings.check')}</div><div class="sub">GitHub · ${esc(S.repo.replace('https://github.com/', ''))}</div></div>
+          <div><div class="t">${t('settings.check')}</div><div class="sub">GitHub · ${esc((S.repo || '').replace('https://github.com/', ''))}</div></div>
           <button class="toggle ${s.checkUpdates ? 'on' : ''}" data-toggle="checkUpdates"></button>
         </div>
         <div style="margin-top:6px"><button class="btn" data-act="checkUpdate">${ICON.download}${t('settings.checkNow')}</button></div>
@@ -1210,6 +1366,9 @@ document.addEventListener('click', e => {
     else if (a === 'findArt') { S.pendingEditId = id; bridge.send('fetchArt', { id }); }
     else if (a === 'clearCover') { S.pendingEditId = id; bridge.send('clearCover', { id }); }
     else if (a === 'openData') bridge.send('openDataDir');
+    else if (a === 'bgPick') { S.pendingSettings = true; bridge.send('setBackground'); }
+    else if (a === 'bgClear') { S.pendingSettings = true; bridge.send('clearBackground'); }
+    else if (a === 'resetAccent') { saveSettings({ accentColor: null }); applyAppearance(); openSettings(); }
     else if (a === 'github') bridge.send('openUrl', { url: S.repo });
     else if (a === 'onboard') { saveSettings({ onboarded: true }); closeModal(); }
     else if (a === 'checkUpdate') bridge.send('checkUpdate');
@@ -1231,7 +1390,32 @@ document.addEventListener('click', e => {
   if (accent) {
     const key = accent.dataset.accent;
     document.documentElement.dataset.accent = key;
-    saveSettings({ accent: key });
+    saveSettings({ accent: key, accentColor: null });
+    applyAppearance();
+    openSettings();
+    return;
+  }
+
+  const themePick = tgt.closest('[data-theme-pick]');
+  if (themePick) {
+    saveSettings({ theme: themePick.dataset.themePick });
+    applyAppearance();
+    openSettings();
+    return;
+  }
+
+  const radiusBtn = tgt.closest('[data-radius]');
+  if (radiusBtn) {
+    saveSettings({ radius: Number(radiusBtn.dataset.radius) });
+    applyAppearance();
+    openSettings();
+    return;
+  }
+
+  const densityBtn = tgt.closest('[data-density]');
+  if (densityBtn) {
+    saveSettings({ density: densityBtn.dataset.density });
+    applyAppearance();
     openSettings();
     return;
   }
@@ -1298,6 +1482,13 @@ document.addEventListener('click', e => {
 
   const gh = tgt.closest('[data-github]');
   if (gh) { bridge.send('openUrl', { url: S.repo }); return; }
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id !== 'accentColor') return;
+  const value = e.target.value;
+  saveSettings({ accentColor: value });
+  applyAppearance();
 });
 
 document.addEventListener('change', e => {
@@ -1427,7 +1618,7 @@ const demo = (() => {
     data: {
       games: empty ? [] : games,
       settings: { accent: 'lime', sort: 'recent', minimizeOnLaunch: false, language: forcedLang || 'auto', checkUpdates: true, onboarded: !!dataBase || !empty },
-      version: '1.3.0',
+      version: '1.4.0',
       dataDir: 'C:\\Users\\fezir\\AppData\\Roaming\\Orbit',
       steam: true,
       repo: 'https://github.com/feziriwe-f1/orbit-launcher',

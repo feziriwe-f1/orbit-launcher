@@ -32,7 +32,8 @@ you can read, back up or move to another PC.
 - **Grid or list.** Poster grid for browsing, compact rows when you just want to hit Play.
 - **Stats page.** Total playtime, last-7-days activity chart and your most played games.
 - **Run as administrator** per game (checkbox in the edit dialog) for titles that need elevation.
-- **Four accent themes.** Lime, Magma, Cyber, Bloom. Dark UI built around your cover art.
+- **Themes and full customization.** Five themes (Midnight, AMOLED, Graphite, Ocean, Terminal), four accents
+  plus any custom colour, your own wallpaper, corner radius and grid density.
 - **English and Russian**, follows the system language by default.
 - **Portable mode.** Drop a `portable.txt` next to `Orbit.exe` and the whole library lives in `./data`.
 - **Update check** against GitHub Releases, no auto-download.
@@ -43,6 +44,23 @@ you can read, back up or move to another PC.
 <img src="docs/screenshots/import.png" width="440" alt="Import dialog">
 <img src="docs/screenshots/stats.png" width="440" alt="Stats">
 <img src="docs/screenshots/list.png" width="440" alt="List view">
+</div>
+
+## Themes and customization
+
+Settings → everything is live, no restart:
+
+| | |
+|---|---|
+| **Themes** | Midnight · AMOLED (true black) · Graphite · Ocean · Terminal |
+| **Accent** | Lime, Magma, Cyber, Bloom, or any colour you pick |
+| **Background** | any image from your drive, dimmed behind the UI |
+| **Shape** | corner radius 0–20, three grid densities |
+| **Extras** | disable animations, hide playtime badges, UI language, tray behaviour |
+
+<div align="center">
+<img src="docs/screenshots/theme-ocean.png" width="440" alt="Ocean theme">
+<img src="docs/screenshots/theme-amoled.png" width="440" alt="AMOLED theme">
 </div>
 
 ## Install

@@ -30,6 +30,13 @@ public sealed class Settings
     public bool MinimizeOnLaunch { get; set; }
     public string View { get; set; } = "grid";
     public string Language { get; set; } = "auto";
+    public string Theme { get; set; } = "midnight";
+    public string? AccentColor { get; set; }
+    public string? Background { get; set; }
+    public int Radius { get; set; } = 13;
+    public string Density { get; set; } = "cozy";
+    public bool Motion { get; set; } = true;
+    public bool Badges { get; set; } = true;
     public bool Onboarded { get; set; }
     public bool CheckUpdates { get; set; } = true;
     public bool TrayOnClose { get; set; } = true;

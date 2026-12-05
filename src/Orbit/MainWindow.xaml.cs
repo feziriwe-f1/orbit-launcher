@@ -14,7 +14,7 @@ namespace Orbit;
 
 public partial class MainWindow : Window
 {
-    private const string AppVersion = "1.3.0";
+    private const string AppVersion = "1.4.0";
     private const string MediaBase = "https://orbit.media/";
 
     private static readonly JsonSerializerOptions JsonOpts = new()
@@ -311,6 +311,20 @@ public partial class MainWindow : Window
                 SetCover(Str(root, "id"));
                 break;
 
+            case "setBackground":
+                SetBackground();
+                break;
+
+            case "clearBackground":
+                {
+                    var st = _store.Data.Settings;
+                    if (!string.IsNullOrEmpty(st.Background))
+                        LibraryOps.DeleteAsset(_store, st.Background);
+                    st.Background = null;
+                    Save();
+                    break;
+                }
+
             case "fetchArt":
                 await FetchArtAsync(Str(root, "id"));
                 break;
@@ -518,6 +532,22 @@ public partial class MainWindow : Window
         }
     }
 
+    private void SetBackground()
+    {
+        var dlg = new OpenFileDialog
+        {
+            Title = "ORBIT",
+            Filter = "*.png;*.jpg;*.jpeg;*.webp|*.png;*.jpg;*.jpeg;*.webp|*.*|*.*"
+        };
+        if (dlg.ShowDialog() != true) return;
+
+        var st = _store.Data.Settings;
+        if (!string.IsNullOrEmpty(st.Background)) LibraryOps.DeleteAsset(_store, st.Background);
+        st.Background = LibraryOps.CopyAsset(_store, dlg.FileName, "bg", "image");
+        Save();
+        Send(new { type = "toast", code = "cover" });
+    }
+
     private async Task FetchArtAsync(string id)
     {
         var game = Find(id);
@@ -691,6 +721,19 @@ public partial class MainWindow : Window
             s.View = viewEl.GetString() ?? s.View;
         if (root.TryGetProperty("language", out var langEl) && langEl.ValueKind == JsonValueKind.String)
             s.Language = langEl.GetString() ?? s.Language;
+        if (root.TryGetProperty("theme", out var themeEl) && themeEl.ValueKind == JsonValueKind.String)
+            s.Theme = themeEl.GetString() ?? s.Theme;
+        if (root.TryGetProperty("density", out var densityEl) && densityEl.ValueKind == JsonValueKind.String)
+            s.Density = densityEl.GetString() ?? s.Density;
+        if (root.TryGetProperty("accentColor", out var accentColorEl) &&
+            (accentColorEl.ValueKind == JsonValueKind.String || accentColorEl.ValueKind == JsonValueKind.Null))
+            s.AccentColor = accentColorEl.ValueKind == JsonValueKind.Null ? null : accentColorEl.GetString();
+        if (root.TryGetProperty("radius", out var radiusEl) && radiusEl.ValueKind == JsonValueKind.Number)
+            s.Radius = Math.Clamp(radiusEl.GetInt32(), 0, 20);
+        if (root.TryGetProperty("motion", out _))
+            s.Motion = Bool(root, "motion", s.Motion);
+        if (root.TryGetProperty("badges", out _))
+            s.Badges = Bool(root, "badges", s.Badges);
         if (root.TryGetProperty("minimizeOnLaunch", out _))
             s.MinimizeOnLaunch = Bool(root, "minimizeOnLaunch", s.MinimizeOnLaunch);
         if (root.TryGetProperty("trayOnClose", out _))

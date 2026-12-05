@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0
+- **Five themes**: Midnight, AMOLED, Graphite, Ocean, Terminal — with a live switch in Settings.
+- **Custom accent colour** (any hex) on top of the four presets.
+- **Custom wallpaper** — pick an image, it sits dimmed behind the interface.
+- **Shape controls** — corner radius and grid density (compact / cozy / roomy).
+- **Less motion** and **hide playtime badges** toggles.
+- **Fixed:** an empty accent-coloured button in the sidebar — the update chip ignored `hidden`
+  because `display:flex` overrode it. `[hidden]` now always wins.
+- Modal, top bar, rail and toasts now follow the theme instead of hard-coded colours.
+
 ## 1.3.0
 - **Stats page** — total playtime, last 7 days chart, most played games; sessions are stored per launch.
 - **List view** — compact rows with cover, tags, playtime and a play button (toggle in the library header).

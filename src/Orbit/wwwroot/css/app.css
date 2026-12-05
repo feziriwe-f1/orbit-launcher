@@ -4,6 +4,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* the hidden attribute must always win over a class that sets display */
+[hidden] { display: none !important; }
+
 :root {
   --bg: #08090C;
   --bg-2: #0A0C11;
@@ -17,6 +20,9 @@
 
   --radius: 18px;
   --radius-sm: 12px;
+  --card-radius: 13px;
+  --card-min: 166px;
+  --grid-gap: 24px 18px;
 
   --font: 'Manrope', 'Segoe UI', system-ui, sans-serif;
   --display: 'Unbounded', 'Manrope', sans-serif;
@@ -26,6 +32,28 @@
 
   --rail: 246px;
   --topbar: 60px;
+}
+
+/* ---------- base themes ---------- */
+html[data-theme="amoled"] {
+  --bg: #000000; --bg-2: #050505; --panel: #0A0A0B; --panel-2: #111112;
+  --line: rgba(255, 255, 255, .09); --line-strong: rgba(255, 255, 255, .17);
+  --text: #F6F7FA; --muted: #8C8F99; --dim: #5C5F68;
+}
+html[data-theme="graphite"] {
+  --bg: #0F1011; --bg-2: #131415; --panel: #181A1C; --panel-2: #1E2023;
+  --line: rgba(255, 255, 255, .07); --line-strong: rgba(255, 255, 255, .13);
+  --text: #ECEDEF; --muted: #93979E; --dim: #666A72;
+}
+html[data-theme="ocean"] {
+  --bg: #060E16; --bg-2: #08131D; --panel: #0C1824; --panel-2: #11202E;
+  --line: rgba(150, 200, 255, .10); --line-strong: rgba(150, 200, 255, .18);
+  --text: #EAF2FA; --muted: #8A9CB0; --dim: #5A6B7E;
+}
+html[data-theme="terminal"] {
+  --bg: #050806; --bg-2: #070B08; --panel: #0B110C; --panel-2: #10170F;
+  --line: rgba(160, 255, 170, .10); --line-strong: rgba(160, 255, 170, .18);
+  --text: #E8F6E8; --muted: #86A187; --dim: #547055;
 }
 
 html[data-accent="lime"]  { --accent: #C9F94F; --accent-2: #8FE036; --accent-ink: #0A0C05; }
@@ -60,9 +88,30 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 
+/* optional custom wallpaper */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--bg-image, none);
+  background-size: cover;
+  background-position: center;
+  opacity: .22;
+  filter: saturate(.9);
+}
+body.no-bg::before { display: none; }
+html.motion-off *, html.motion-off *::before, html.motion-off *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
 /* ============================== shell ============================== */
 
 .app {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: var(--rail) minmax(0, 1fr);
   height: 100vh;
@@ -74,7 +123,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
   flex-direction: column;
   padding: 18px 16px 16px;
   border-right: 1px solid var(--line);
-  background: linear-gradient(180deg, #0B0D12 0%, #08090C 100%);
+  background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 100%);
   user-select: none;
   min-height: 0;
 }
@@ -224,7 +273,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
   gap: 16px;
   padding: 0 14px 0 26px;
   border-bottom: 1px solid var(--line);
-  background: rgba(8, 9, 12, .72);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
   backdrop-filter: blur(14px);
 }
 
@@ -372,8 +421,8 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(166px, 1fr));
-  gap: 24px 18px;
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr));
+  gap: var(--grid-gap);
 }
 
 .card {
@@ -389,7 +438,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .card-poster {
   position: relative;
   aspect-ratio: 2 / 3;
-  border-radius: 13px;
+  border-radius: var(--card-radius);
   overflow: hidden;
   background: var(--panel);
   border: 1px solid rgba(255, 255, 255, .07);
@@ -698,6 +747,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .detail { animation: fadeIn .32s var(--ease-out) both; }
 
 .detail-hero {
+  background: var(--bg-2);
   position: relative;
   height: clamp(300px, 46vh, 470px);
   overflow: hidden;
@@ -915,6 +965,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 
 .nowplay {
   position: fixed;
+  z-index: 40;
   right: 20px;
   bottom: 18px;
   z-index: 40;
@@ -925,7 +976,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
   padding: 0 16px 0 12px;
   border-radius: 99px;
   border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
-  background: rgba(13, 16, 21, .92);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
   backdrop-filter: blur(16px);
   box-shadow: 0 18px 40px -18px #000;
   animation: fadeUp .35s var(--ease-out) both;
@@ -966,7 +1017,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
   flex-direction: column;
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, .1);
-  background: #0C0E13;
+  background: var(--panel);
   box-shadow: 0 40px 120px -30px #000;
   animation: modalIn .26s var(--ease-out) both;
   overflow: hidden;
@@ -1156,7 +1207,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
   padding: 0 15px;
   border-radius: 10px;
   border: 1px solid var(--line-strong);
-  background: rgba(17, 20, 27, .97);
+  background: color-mix(in srgb, var(--panel-2) 97%, transparent);
   box-shadow: 0 18px 40px -16px #000;
   font-size: 12.5px;
   animation: toastIn .28s var(--ease-out) both;
@@ -1500,3 +1551,55 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 @media (max-width: 1180px) {
   .stat-split { grid-template-columns: 1fr; }
 }
+
+
+/* ---- themes / customization ---- */
+.theme-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.theme-tile {
+  width: 86px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  transition: .18s var(--ease);
+}
+.theme-tile .tt-swatch { display: block; height: 42px; border-bottom: 1px solid var(--line); }
+.theme-tile .tt-name { display: block; padding: 6px 8px 7px; font-size: 10.5px; color: var(--muted); }
+.theme-tile:hover { border-color: var(--line-strong); }
+.theme-tile.on { border-color: var(--accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+.theme-tile.on .tt-name { color: var(--text); }
+
+.accent-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.accent-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px 0 8px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: .18s;
+}
+.accent-custom input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.accent-custom input::-webkit-color-swatch-wrapper { padding: 0; }
+.accent-custom input::-webkit-color-swatch { border: 1px solid var(--line-strong); border-radius: 50%; }
+.accent-custom:hover { border-color: var(--line-strong); color: var(--text); }
+.accent-custom.on { border-color: var(--accent); color: var(--text); }
+
+.form-row { display: flex; align-items: center; gap: 14px; padding: 6px 0; }
+.form-label { font-size: 12.5px; color: var(--muted); min-width: 104px; }
+.btn.tiny { height: 26px; padding: 0 9px; font-size: 13px; }
