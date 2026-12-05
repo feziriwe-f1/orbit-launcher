@@ -14,7 +14,7 @@ namespace Orbit;
 
 public partial class MainWindow : Window
 {
-    private const string AppVersion = "1.2.0";
+    private const string AppVersion = "1.3.0";
     private const string MediaBase = "https://orbit.media/";
 
     private static readonly JsonSerializerOptions JsonOpts = new()
@@ -203,7 +203,7 @@ public partial class MainWindow : Window
             g.Id, g.Name, g.ExePath, g.Args, g.WorkDir,
             cover = Url(g.Cover), hero = Url(g.Hero), logo = Url(g.Logo), icon = Url(g.Icon),
             g.CoverAspect, g.Tags, g.Favorite, g.AddedAt, g.LastPlayedAt, g.PlaySeconds,
-            g.LaunchCount, g.SteamAppId, g.Source,
+            g.LaunchCount, g.SteamAppId, g.Source, g.RunAsAdmin,
             running = _launcher.IsRunning(g.Id),
             startedAt = _launcher.StartedAt(g.Id)
         });
@@ -224,6 +224,10 @@ public partial class MainWindow : Window
                 dataDir = _store.Root,
                 steam = SteamService.SteamRoot != null,
                 repo = UpdateService.RepoUrl,
+                sessions = _store.Data.Sessions.TakeLast(200).Reverse().Select(x => new
+                {
+                    x.GameId, x.StartedAt, x.Seconds
+                }),
                 update = st.LatestVersion != null && UpdateService.IsNewer(st.LatestVersion, AppVersion)
                     ? new { version = st.LatestVersion, url = st.LatestUrl ?? UpdateService.RepoUrl }
                     : null
@@ -572,7 +576,18 @@ public partial class MainWindow : Window
             if (game != null)
             {
                 game.PlaySeconds += seconds;
-                if (seconds > 0) game.LastPlayedAt = Now();
+                if (seconds > 0)
+                {
+                    game.LastPlayedAt = Now();
+                    _store.Data.Sessions.Add(new PlaySession
+                    {
+                        GameId = id,
+                        StartedAt = Now() - seconds * 1000,
+                        Seconds = seconds
+                    });
+                    if (_store.Data.Sessions.Count > 300)
+                        _store.Data.Sessions.RemoveRange(0, _store.Data.Sessions.Count - 300);
+                }
                 Save();
                 if (seconds >= 30)
                     Send(new { type = "session", id, seconds });
@@ -621,6 +636,10 @@ public partial class MainWindow : Window
 
         if (root.TryGetProperty("workDir", out var wdEl) && wdEl.ValueKind == JsonValueKind.String)
             game.WorkDir = wdEl.GetString() ?? "";
+
+        if (root.TryGetProperty("runAsAdmin", out var adminEl) &&
+            (adminEl.ValueKind == JsonValueKind.True || adminEl.ValueKind == JsonValueKind.False))
+            game.RunAsAdmin = adminEl.GetBoolean();
 
         if (root.TryGetProperty("favorite", out var favEl) &&
             (favEl.ValueKind == JsonValueKind.True || favEl.ValueKind == JsonValueKind.False))

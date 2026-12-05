@@ -21,6 +21,8 @@ const ICON = {
   close: '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>',
   download: '<svg class="i" viewBox="0 0 24 24"><path d="M12 4v10m0 0 4-4m-4 4-4-4"/><path d="M4.5 17.5v1.6c0 .7.5 1.4 1.3 1.4h12.4c.8 0 1.3-.7 1.3-1.4v-1.6"/></svg>',
   logo: '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="13.2" ry="7.4" transform="rotate(-28 16 16)" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="16" cy="16" r="4.6" fill="currentColor"/><circle cx="26.4" cy="10.6" r="1.9" fill="currentColor"/></svg>',
+  chart: '<svg class="i" viewBox="0 0 24 24"><path d="M4 19.5h16"/><rect x="5.5" y="11" width="3.2" height="8.5" rx="1"/><rect x="10.4" y="6.5" width="3.2" height="13" rx="1"/><rect x="15.3" y="9" width="3.2" height="10.5" rx="1"/></svg>',
+  list: '<svg class="i" viewBox="0 0 24 24"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11"/><circle cx="4.6" cy="6.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.5" r="1.1" fill="currentColor" stroke="none"/></svg>',
   github: '<svg viewBox="0 0 24 24" class="i" style="fill:currentColor;stroke:none"><path d="M12 2.2a9.8 9.8 0 0 0-3.1 19.1c.5.1.7-.2.7-.5v-1.8c-2.7.6-3.3-1.3-3.3-1.3-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.2-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.3 4.7-4.5 4.9.4.3.7 1 .7 2v3c0 .3.2.6.7.5A9.8 9.8 0 0 0 12 2.2z"/></svg>'
 };
 
@@ -35,6 +37,7 @@ const I18N = {
     'nav.favorites': 'Избранное',
     'nav.recent': 'Недавние',
     'nav.playing': 'В игре',
+    'nav.stats': 'Статистика',
     'sort.recent': 'Недавние',
     'sort.alpha': 'По алфавиту',
     'sort.playtime': 'По времени в игре',
@@ -136,6 +139,20 @@ const I18N = {
     'edit.confirmText': 'Игра исчезнет из библиотеки ORBIT. Файлы на диске останутся на месте.',
     'edit.confirmSub': 'Статистика запусков и время в игре тоже удалятся.',
     'edit.confirm': 'Удалить',
+    'stats.title': 'Статистика',
+    'stats.totalTime': 'Всего в играх',
+    'stats.games': 'Игр в библиотеке',
+    'stats.launches': 'Запусков',
+    'stats.week': 'За 7 дней',
+    'stats.top': 'Топ по времени',
+    'stats.activity': 'Активность за неделю',
+    'stats.empty': 'Пока нет данных — запусти любую игру, и здесь появится статистика.',
+    'stats.none': 'нет',
+    'view.grid': 'Сетка',
+    'view.list': 'Список',
+    'edit.admin': 'Запускать от администратора',
+    'edit.adminSub': 'UAC будет спрашивать при каждом запуске',
+    'rail.star': 'Звезда на GitHub',
     'settings.title': 'Настройки',
     'settings.accent': 'Акцент интерфейса',
     'settings.behavior': 'Поведение',
@@ -184,6 +201,7 @@ const I18N = {
     'nav.favorites': 'Favorites',
     'nav.recent': 'Recent',
     'nav.playing': 'Running',
+    'nav.stats': 'Stats',
     'sort.recent': 'Recent',
     'sort.alpha': 'A–Z',
     'sort.playtime': 'Most played',
@@ -285,6 +303,20 @@ const I18N = {
     'edit.confirmText': 'The game disappears from your ORBIT library. Files on disk stay untouched.',
     'edit.confirmSub': 'Playtime and launch stats will be removed as well.',
     'edit.confirm': 'Remove',
+    'stats.title': 'Stats',
+    'stats.totalTime': 'Total playtime',
+    'stats.games': 'Games in library',
+    'stats.launches': 'Launches',
+    'stats.week': 'Last 7 days',
+    'stats.top': 'Most played',
+    'stats.activity': 'Last 7 days',
+    'stats.empty': 'No data yet — play something and stats will show up here.',
+    'stats.none': 'none',
+    'view.grid': 'Grid',
+    'view.list': 'List',
+    'edit.admin': 'Run as administrator',
+    'edit.adminSub': 'Windows will ask for permission on every launch',
+    'rail.star': 'Star on GitHub',
     'settings.title': 'Settings',
     'settings.accent': 'Accent color',
     'settings.behavior': 'Behavior',
@@ -350,6 +382,7 @@ const S = {
   settings: { accent: 'lime', sort: 'recent', minimizeOnLaunch: false, language: 'auto', checkUpdates: true, onboarded: true },
   version: '', dataDir: '', steam: false, repo: '', update: null,
   filter: 'all', query: '', sort: 'recent', tag: '',
+  screen: 'library', sessions: [],
   detailId: null, pendingGame: null, pendingEditId: null,
   modal: null,
   imp: { source: 'steam', items: null, loading: false, sel: new Set(), cancelled: false }
@@ -387,6 +420,13 @@ function widePoster(url) {
     <div class="pw-bg"></div><div class="pw-veil"></div><div class="pw-art"></div>
     <div class="pw-mark"><svg viewBox="0 0 24 24"><path d="M8 5.4v13.2L19 12z"/></svg></div>
   </div>`;
+}
+
+/* tiny thumbnails: just crop the image, the framed composition is unreadable at 38px */
+function thumbArt(g) {
+  return g.cover
+    ? `<img src="${esc(g.cover)}" alt="" loading="lazy" draggable="false">`
+    : genPoster(g.name);
 }
 
 function coverArt(g) {
@@ -485,6 +525,7 @@ function applyState(data) {
   S.steam = !!data.steam;
   S.repo = data.repo || '';
   S.update = data.update || null;
+  S.sessions = data.sessions || [];
   if (data.settings?.sort) S.sort = data.settings.sort;
 
   const wanted = S.settings.language && S.settings.language !== 'auto'
@@ -532,7 +573,9 @@ function applyStaticText() {
 
 function render() {
   renderNav();
-  if (S.detailId) renderDetail(); else renderLibrary();
+  if (S.detailId) renderDetail();
+  else if (S.screen === 'stats') renderStats();
+  else renderLibrary();
   renderNowPlaying();
 }
 
@@ -544,7 +587,7 @@ function renderNav() {
     running: S.games.filter(g => g.running).length
   };
   const item = (key, label, icon) => `
-    <button class="nav-item ${S.filter === key && !S.detailId ? 'active' : ''}" data-filter="${key}">
+    <button class="nav-item ${S.filter === key && !S.detailId && S.screen === 'library' ? 'active' : ''}" data-filter="${key}" title="${label}">
       ${icon}<span>${label}</span><span class="nav-count">${counts[key] ?? ''}</span>
     </button>`;
 
@@ -553,7 +596,11 @@ function renderNav() {
     ${item('all', t('nav.all'), ICON.grid)}
     ${item('favorites', t('nav.favorites'), ICON.star)}
     ${item('recent', t('nav.recent'), ICON.clock)}
-    ${counts.running ? item('running', t('nav.playing'), ICON.play) : ''}`;
+    ${counts.running ? item('running', t('nav.playing'), ICON.play) : ''}
+    <span class="nav-label">${t('nav.stats')}</span>
+    <button class="nav-item ${S.screen === 'stats' ? 'active' : ''}" data-nav="stats" title="${t('nav.stats')}">
+      ${ICON.chart}<span>${t('nav.stats')}</span>
+    </button>`;
 }
 
 function cardHtml(g, index) {
@@ -587,6 +634,7 @@ function renderLibrary() {
   const content = $('#content');
   content.classList.remove('no-pad');
   const list = visibleGames();
+  const isList = S.settings.view === 'list';
 
   if (!S.games.length) {
     content.innerHTML = `
@@ -603,11 +651,27 @@ function renderLibrary() {
   }
 
   const tags = [...new Set(S.games.flatMap(g => g.tags || []))].slice(0, 12);
+
+  const rowHtml = (g, i) => `
+    <div class="row" data-open="${g.id}" style="animation-delay:${Math.min(i * 18, 220)}ms">
+      <div class="row-thumb">${thumbArt(g)}</div>
+      <div class="row-info">
+        <div class="row-name">${esc(g.name)}</div>
+        <div class="row-sub">${(g.tags || []).length ? g.tags.map(x => '#' + esc(x)).join('  ') : t('source.' + (g.source || (g.steamAppId ? 'steam' : 'manual')))}</div>
+      </div>
+      <div class="row-time ${g.running ? 'live' : ''}">${g.running ? t('card.running') : (g.playSeconds ? fmtPlay(g.playSeconds) : '—')}</div>
+      <button class="row-play ${g.running ? 'live' : ''}" data-play="${g.id}" title="${g.running ? t('detail.open') : t('detail.play')}">${ICON.play}</button>
+    </div>`;
+
   content.innerHTML = `
     <div class="lib-head">
       <h1 class="lib-title">${t('lib.' + S.filter)}</h1>
       <span class="lib-count">${list.length}</span>
       <div class="lib-tools">
+        <div class="view-toggle">
+          <button class="vt ${!isList ? 'on' : ''}" data-view="grid" title="${t('view.grid')}">${ICON.grid}</button>
+          <button class="vt ${isList ? 'on' : ''}" data-view="list" title="${t('view.list')}">${ICON.list}</button>
+        </div>
         <select class="select" id="sortSelect" aria-label="${t('sort.recent')}">
           <option value="recent"${S.sort === 'recent' ? ' selected' : ''}>${t('sort.recent')}</option>
           <option value="alpha"${S.sort === 'alpha' ? ' selected' : ''}>${t('sort.alpha')}</option>
@@ -620,18 +684,109 @@ function renderLibrary() {
       <button class="chip ${!S.tag ? 'on' : ''}" data-tag="">${t('lib.all')}</button>
       ${tags.map(x => `<button class="chip ${S.tag === x ? 'on' : ''}" data-tag="${esc(x)}">${esc(x)}</button>`).join('')}
     </div>` : ''}
-    <div class="grid">
-      ${list.map((g, i) => cardHtml(g, i)).join('')}
-      ${['all', 'recent'].includes(S.filter) && !S.query ? `<button class="card add-tile" data-act="add" style="animation-delay:${Math.min(list.length * 26, 320)}ms">
-        <div class="add-poster"><span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
-        <div class="card-name">${t('tile.add')}</div>
-        <div class="card-meta">${t('tile.addHint')}</div>
-      </button>` : ''}
+    <div class="${isList ? 'rows' : 'grid'}">
+      ${list.map((g, i) => isList ? rowHtml(g, i) : cardHtml(g, i)).join('')}
+      ${['all', 'recent'].includes(S.filter) && !S.query ? (isList
+        ? `<button class="row add-row" data-act="add"><span class="row-plus">${ICON.plus}</span><span class="row-name">${t('tile.add')}</span></button>`
+        : `<button class="card add-tile" data-act="add" style="animation-delay:${Math.min(list.length * 26, 320)}ms">
+            <div class="add-poster"><span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+            <div class="card-name">${t('tile.add')}</div>
+            <div class="card-meta">${t('tile.addHint')}</div>
+          </button>`) : ''}
     </div>
     ${list.length === 0 ? `<div class="empty" style="padding-top:24px">
         <h2 style="font-size:22px">${t('empty.filtered.title')}</h2>
         <p>${t('empty.filtered.text')}</p>
       </div>` : ''}`;
+}
+
+function renderStats() {
+  const content = $('#content');
+  content.classList.remove('no-pad');
+
+  const games = S.games;
+  const total = games.reduce((a, g) => a + (g.playSeconds || 0), 0);
+  const launches = games.reduce((a, g) => a + (g.launchCount || 0), 0);
+  const weekAgo = Date.now() - 7 * 864e5;
+  const sessions = S.sessions || [];
+  const weekSeconds = sessions.filter(x => x.startedAt >= weekAgo).reduce((a, x) => a + x.seconds, 0);
+
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - (6 - i));
+    return d;
+  });
+  const perDay = days.map(d => {
+    const from = d.getTime(), to = from + 864e5;
+    return sessions.filter(x => x.startedAt >= from && x.startedAt < to).reduce((a, x) => a + x.seconds, 0);
+  });
+  const maxDay = Math.max(1, ...perDay);
+
+  const top = games.filter(g => g.playSeconds > 0)
+    .sort((a, b) => b.playSeconds - a.playSeconds)
+    .slice(0, 5);
+  const maxTop = Math.max(1, ...top.map(g => g.playSeconds));
+
+  const loc = LANG === 'ru' ? 'ru-RU' : 'en-GB';
+  const weekday = d => d.toLocaleDateString(loc, { weekday: 'short' }).replace('.', '');
+  const minutes = (sec) => Math.round(sec / 60);
+
+  if (!games.length) {
+    content.innerHTML = `<div class="empty"><h2>${t('stats.title')}</h2><p>${t('stats.empty')}</p></div>`;
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="lib-head">
+      <h1 class="lib-title">${t('stats.title')}</h1>
+      <span class="lib-count">${t('stats.week')}</span>
+    </div>
+
+    <div class="stat-cards">
+      <div class="stat-card">
+        <div class="sc-label">${t('stats.totalTime')}</div>
+        <div class="sc-value">${total ? fmtPlay(total) : '0'}</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-label">${t('stats.week')}</div>
+        <div class="sc-value">${weekSeconds ? fmtPlay(weekSeconds) : '0'}</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-label">${t('stats.games')}</div>
+        <div class="sc-value">${games.length}</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-label">${t('stats.launches')}</div>
+        <div class="sc-value">${launches}</div>
+      </div>
+    </div>
+
+    <div class="stat-split">
+      <div class="panel">
+        <div class="section-label">${t('stats.top')}</div>
+        ${top.length ? top.map((g, i) => `
+          <div class="top-row" data-open="${g.id}">
+            <div class="top-thumb">${g.cover ? `<img src="${esc(g.cover)}" alt="">` : genPoster(g.name)}</div>
+            <div class="top-info">
+              <div class="top-name">${esc(g.name)}</div>
+              <div class="top-bar"><span style="width:${Math.max(3, Math.round(g.playSeconds / maxTop * 100))}%"></span></div>
+            </div>
+            <div class="top-time">${fmtPlay(g.playSeconds)}</div>
+          </div>`).join('') : `<p class="desc">${t('stats.empty')}</p>`}
+      </div>
+
+      <div class="panel">
+        <div class="section-label">${t('stats.activity')}</div>
+        <div class="bars">
+          ${days.map((d, i) => `
+            <div class="bar-col" title="${weekday(d)} · ${minutes(perDay[i])} ${t('units.m')}">
+              <div class="bar-track"><span class="bar-fill ${perDay[i] ? '' : 'zero'}" style="height:${Math.max(perDay[i] ? 6 : 2, Math.round(perDay[i] / maxDay * 100))}%"></span></div>
+              <div class="bar-day">${weekday(d)}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
 }
 
 function renderDetail() {
@@ -699,7 +854,7 @@ function renderDetail() {
             <div class="stat"><span class="k">${t('stat.last')}</span><span class="v">${fmtWhen(g.lastPlayedAt)}</span></div>
             <div class="stat"><span class="k">${t('stat.launches')}</span><span class="v">${launchLabel}</span></div>
             <div class="stat"><span class="k">${t('stat.added')}</span><span class="v">${new Date(g.addedAt).toLocaleDateString(LANG === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
-            <div class="stat"><span class="k">${t('stat.source')}</span><span class="v">${t('source.' + (g.source || 'manual'))}</span></div>
+            <div class="stat"><span class="k">${t('stat.source')}</span><span class="v">${t('source.' + (g.source || (g.steamAppId ? 'steam' : 'manual')))}</span></div>
           </div>
         </div>
       </div>
@@ -869,6 +1024,10 @@ function openEditModal(id) {
         <div class="field"><label>${t('edit.tags')}</label><input class="input" id="fTags" value="${esc((g.tags || []).join(', '))}" placeholder="co-op, shooter"></div>
       </div>
       <div class="field"><label>${t('edit.file')}</label><input class="input" id="fPath" value="${esc(g.exePath)}" readonly></div>
+      <div class="toggle-row" style="padding:2px 0 12px">
+        <div><div class="t">${t('edit.admin')}</div><div class="sub">${t('edit.adminSub')}</div></div>
+        <button class="toggle ${g.runAsAdmin ? 'on' : ''}" data-admin="${g.id}"></button>
+      </div>
       <div class="field" style="margin-bottom:6px">
         <label>${t('edit.cover')}</label>
         <div class="cover-row">
@@ -1002,7 +1161,17 @@ document.addEventListener('click', e => {
   if (tgt.closest('[data-close]')) { closeModal(); return; }
 
   const filter = tgt.closest('[data-filter]');
-  if (filter) { S.filter = filter.dataset.filter; S.detailId = null; render(); return; }
+  if (filter) { S.filter = filter.dataset.filter; S.screen = 'library'; S.detailId = null; render(); return; }
+
+  if (tgt.closest('[data-nav="stats"]')) { S.screen = 'stats'; S.detailId = null; render(); return; }
+
+  const viewBtn = tgt.closest('[data-view]');
+  if (viewBtn) {
+    const view = viewBtn.dataset.view;
+    saveSettings({ view });
+    render();
+    return;
+  }
 
   const tag = tgt.closest('[data-tag]');
   if (tag) { S.tag = tag.dataset.tag; render(); return; }
@@ -1014,7 +1183,7 @@ document.addEventListener('click', e => {
   if (fav) { e.stopPropagation(); toggleFav(fav.dataset.fav); return; }
 
   const open = tgt.closest('[data-open]');
-  if (open) { S.detailId = open.dataset.open; render(); return; }
+  if (open) { S.screen = 'library'; S.detailId = open.dataset.open; render(); return; }
 
   const src = tgt.closest('[data-source]');
   if (src) {
@@ -1076,6 +1245,18 @@ document.addEventListener('click', e => {
     applyStaticText();
     render();
     openSettings();
+    return;
+  }
+
+  const admin = tgt.closest('[data-admin]');
+  if (admin) {
+    const id = admin.dataset.admin;
+    const game = S.games.find(x => x.id === id);
+    if (game) {
+      game.runAsAdmin = !game.runAsAdmin;
+      admin.classList.toggle('on', game.runAsAdmin);
+      bridge.send('update', { id, runAsAdmin: game.runAsAdmin });
+    }
     return;
   }
 
@@ -1213,6 +1394,13 @@ const demo = (() => {
     playSeconds: play, launchCount: count, steamAppId: '1' + i, source: 'steam',
     running: !!running, startedAt: running ? Date.now() - 64000 : 0
   }));
+  const forcedLang = params.get('lang');
+  let sessions = [];
+  for (let d = 0; d < 7; d++) {
+    const base = Date.now() - d * 864e5;
+    if (d % 2 === 0) sessions.push({ gameId: 'demo0', startedAt: base - 36e5, seconds: 1800 + d * 600 });
+    if (d % 3 === 0) sessions.push({ gameId: 'demo1', startedAt: base - 72e5, seconds: 3600 });
+  }
   const empty = params.get('demo') === 'empty';
   const media = (rel) => rel ? dataBase + '/' + rel : null;
 
@@ -1223,6 +1411,7 @@ const demo = (() => {
       games = (lib.games || []).map(g => ({
         ...g, cover: media(g.cover), hero: media(g.hero), logo: media(g.logo), icon: media(g.icon)
       }));
+      if (lib.sessions) sessions = lib.sessions;
     } catch (e) { console.warn('demo data failed', e); }
   };
 
@@ -1237,12 +1426,13 @@ const demo = (() => {
     type: 'state',
     data: {
       games: empty ? [] : games,
-      settings: { accent: 'lime', sort: 'recent', minimizeOnLaunch: false, language: 'auto', checkUpdates: true, onboarded: !!dataBase || !empty },
-      version: '1.2.0',
+      settings: { accent: 'lime', sort: 'recent', minimizeOnLaunch: false, language: forcedLang || 'auto', checkUpdates: true, onboarded: !!dataBase || !empty },
+      version: '1.3.0',
       dataDir: 'C:\\Users\\fezir\\AppData\\Roaming\\Orbit',
       steam: true,
       repo: 'https://github.com/feziriwe-f1/orbit-launcher',
-      update: null
+      update: null,
+      sessions
     }
   });
 
@@ -1271,7 +1461,8 @@ function applyRoute() {
     const id = decodeURIComponent(value);
     if (S.games.some(g => g.id === id)) { S.detailId = id; render(); }
     else S.pendingGame = id;
-  } else if (key === 'import') setTimeout(() => openImportModal('steam'), 60);
+  } else if (key === 'stats') { S.screen = 'stats'; S.detailId = null; render(); }
+  else if (key === 'import') setTimeout(() => openImportModal('steam'), 60);
   else if (key === 'settings') setTimeout(openSettings, 60);
   else if (key === 'welcome') setTimeout(openWelcome, 60);
 }

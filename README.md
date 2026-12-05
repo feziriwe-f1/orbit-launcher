@@ -29,6 +29,9 @@ you can read, back up or move to another PC.
 - **Playtime tracking.** A session starts when the process starts and stops when it exits. Per-game totals, last played, launch count.
 - **Poster grid that doesn't look broken.** Portrait art, landscape Steam capsules and games with no art at all each get a designed frame.
 - **Favorites, tags, search, sorting.** `Ctrl K` to search, `Enter` to play, `Esc` to go back.
+- **Grid or list.** Poster grid for browsing, compact rows when you just want to hit Play.
+- **Stats page.** Total playtime, last-7-days activity chart and your most played games.
+- **Run as administrator** per game (checkbox in the edit dialog) for titles that need elevation.
 - **Four accent themes.** Lime, Magma, Cyber, Bloom. Dark UI built around your cover art.
 - **English and Russian**, follows the system language by default.
 - **Portable mode.** Drop a `portable.txt` next to `Orbit.exe` and the whole library lives in `./data`.
@@ -38,6 +41,8 @@ you can read, back up or move to another PC.
 <div align="center">
 <img src="docs/screenshots/game.png" width="440" alt="Game page">
 <img src="docs/screenshots/import.png" width="440" alt="Import dialog">
+<img src="docs/screenshots/stats.png" width="440" alt="Stats">
+<img src="docs/screenshots/list.png" width="440" alt="List view">
 </div>
 
 ## Install
@@ -111,6 +116,15 @@ python tools/dev-server.py            # serves the UI + your real library on :81
 
 Open `http://127.0.0.1:8124/index.html?demo=1&data=/data` (your library), `?demo=1` (demo data)
 or `?demo=empty`. Screenshots for this README are made with `python tools/capture-shots.py`.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| `Ctrl K` or `/` | focus search |
+| `Enter` | play the selected game |
+| `Esc` | close dialog / go back |
+| double click a card | play |
 
 ## Contributing
 

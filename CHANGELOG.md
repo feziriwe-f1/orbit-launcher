@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+- **Stats page** — total playtime, last 7 days chart, most played games; sessions are stored per launch.
+- **List view** — compact rows with cover, tags, playtime and a play button (toggle in the library header).
+- **Run as administrator** per game, for titles that need elevation.
+- **Clearer sidebar** — the GitHub button is labelled instead of a lone icon.
+- Tray tooltip/menu labels are localized.
+
 ## 1.2.0
 - **Tray mode** — closing the window hides ORBIT to the system tray, so playtime keeps counting;
   tray menu has *Open* / *Exit*. Can be turned off in Settings.

@@ -20,6 +20,7 @@ public sealed class GameItem
     public int LaunchCount { get; set; }
     public string? SteamAppId { get; set; }
     public string? Source { get; set; }
+    public bool RunAsAdmin { get; set; }
 }
 
 public sealed class Settings
@@ -46,6 +47,14 @@ public sealed class Library
 {
     public List<GameItem> Games { get; set; } = new();
     public Settings Settings { get; set; } = new();
+    public List<PlaySession> Sessions { get; set; } = new();
+}
+
+public sealed class PlaySession
+{
+    public string GameId { get; set; } = "";
+    public long StartedAt { get; set; }
+    public long Seconds { get; set; }
 }
 
 public sealed class ScanItem

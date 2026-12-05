@@ -76,8 +76,10 @@ public sealed class Launcher
                 FileName = game.ExePath,
                 Arguments = game.Args ?? "",
                 WorkingDirectory = dir,
-                UseShellExecute = false
+                UseShellExecute = game.RunAsAdmin
             };
+            if (game.RunAsAdmin) psi.Verb = "runas";
+
             var process = Process.Start(psi);
             Register(game.Id, process);
             return (true, null);
