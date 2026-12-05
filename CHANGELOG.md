@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1
+- **"Continue" banner** on the library — the last played (or running) game gets a wide hero card
+  with cover art, playtime and a Play button.
+- **Three more accents**: Mint, Sunset, Violet (seven presets + custom colour).
+- Library screenshot/GIF refreshed.
+
 ## 1.4.0
 - **Five themes**: Midnight, AMOLED, Graphite, Ocean, Terminal — with a live switch in Settings.
 - **Custom accent colour** (any hex) on top of the four presets.

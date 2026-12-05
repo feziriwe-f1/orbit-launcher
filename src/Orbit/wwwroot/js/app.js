@@ -59,6 +59,8 @@ const I18N = {
     'card.never': 'не запускалась',
     'card.last': 'запуск {when}',
     'card.running': 'идёт сессия',
+    'feat.continue': 'Продолжить',
+    'feat.never': 'новая игра в библиотеке',
     'tile.add': 'Добавить игру',
     'tile.addHint': 'exe-файл на диске',
     'detail.back': 'Назад',
@@ -243,6 +245,8 @@ const I18N = {
     'card.never': 'never played',
     'card.last': 'played {when}',
     'card.running': 'session running',
+    'feat.continue': 'Continue playing',
+    'feat.never': 'new in your library',
     'tile.add': 'Add game',
     'tile.addHint': 'an .exe on your drive',
     'detail.back': 'Back',
@@ -766,7 +770,29 @@ function renderLibrary() {
       <button class="row-play ${g.running ? 'live' : ''}" data-play="${g.id}" title="${g.running ? t('detail.open') : t('detail.play')}">${ICON.play}</button>
     </div>`;
 
+  const feat = S.games.find(g => g.running)
+    || [...S.games].sort((a, b) => (b.lastPlayedAt || 0) - (a.lastPlayedAt || 0))[0];
+  const featArt = feat && (feat.hero || feat.cover);
+  const showFeat = S.filter === 'all' && !S.query && !S.tag && feat;
+
   content.innerHTML = `
+    ${showFeat ? `<div class="featured ${featArt ? '' : 'no-art'}" data-open="${feat.id}"
+        ${featArt ? `style="--art:url('${esc(featArt)}')"` : ''}>
+      <div class="feat-bg"></div>
+      <div class="feat-inner">
+        <span class="feat-kicker">${feat.running ? t('card.running') : t('feat.continue')}</span>
+        ${feat.logo
+          ? `<img class="feat-logo" src="${esc(feat.logo)}" alt="${esc(feat.name)}">`
+          : `<h2 class="feat-title">${esc(feat.name)}</h2>`}
+        <div class="feat-meta">
+          <span>${feat.playSeconds ? fmtPlay(feat.playSeconds) : t('feat.never')}</span>
+          ${feat.lastPlayedAt ? `<span>·</span><span>${fmtWhen(feat.lastPlayedAt)}</span>` : ''}
+        </div>
+        <div class="feat-actions">
+          <button class="play-btn" data-play="${feat.id}">${ICON.play}${feat.running ? t('detail.open') : t('detail.play')}</button>
+        </div>
+      </div>
+    </div>` : ''}
     <div class="lib-head">
       <h1 class="lib-title">${t('lib.' + S.filter)}</h1>
       <span class="lib-count">${list.length}</span>
@@ -1165,7 +1191,8 @@ function openRemoveConfirm(id) {
 /* ---------- settings ---------- */
 function openSettings() {
   const accents = [
-    ['lime', '#C9F94F'], ['magma', '#FF6433'], ['cyber', '#36D9FF'], ['bloom', '#FF6FB4']
+    ['lime', '#C9F94F'], ['magma', '#FF6433'], ['cyber', '#36D9FF'], ['bloom', '#FF6FB4'],
+    ['mint', '#5BE7A9'], ['sunset', '#FF8A4C'], ['violet', '#B08CFF']
   ];
   const themes = [
     ['midnight', '#08090C'], ['amoled', '#000000'], ['graphite', '#0F1011'],
@@ -1618,7 +1645,7 @@ const demo = (() => {
     data: {
       games: empty ? [] : games,
       settings: { accent: 'lime', sort: 'recent', minimizeOnLaunch: false, language: forcedLang || 'auto', checkUpdates: true, onboarded: !!dataBase || !empty },
-      version: '1.4.0',
+      version: '1.4.1',
       dataDir: 'C:\\Users\\fezir\\AppData\\Roaming\\Orbit',
       steam: true,
       repo: 'https://github.com/feziriwe-f1/orbit-launcher',

@@ -14,7 +14,7 @@ namespace Orbit;
 
 public partial class MainWindow : Window
 {
-    private const string AppVersion = "1.4.0";
+    private const string AppVersion = "1.4.1";
     private const string MediaBase = "https://orbit.media/";
 
     private static readonly JsonSerializerOptions JsonOpts = new()
