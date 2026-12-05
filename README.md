@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/screenshots/library.png" alt="ORBIT library" width="900">
+<img src="docs/screenshots/demo.gif" alt="ORBIT — library, game page, import dialog, settings" width="900">
 
 # ORBIT
 
@@ -42,16 +42,15 @@ you can read, back up or move to another PC.
 
 ## Install
 
-1. Grab the latest `orbit-launcher-<version>.zip` from [Releases](https://github.com/feziriwe-f1/orbit-launcher/releases).
-2. Unpack anywhere — no installer, no admin rights.
-3. Run `Orbit.exe`.
+Grab one of the two builds from [Releases](https://github.com/feziriwe-f1/orbit-launcher/releases), unpack anywhere — no installer, no admin rights — and run `Orbit.exe`.
 
-### Requirements
+| Build | Size | Needs |
+|---|---|---|
+| `orbit-launcher-vX.Y.Z-win-x64.zip` | ~1 MB | [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download) |
+| `orbit-launcher-vX.Y.Z-win-x64-portable.zip` | ~70 MB | nothing, runtime included |
 
-- Windows 10 or 11, x64
-- [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download) (the release build is framework-dependent)
-- WebView2 Runtime — already present on Windows 11 and most Windows 10 machines;
-  if the window stays black, install the [Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+**Requirements:** Windows 10 or 11 x64, and the WebView2 Runtime — present on Windows 11 and most Windows 10 machines.
+If the window stays black, install the [Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
 
 ## Importing games
 

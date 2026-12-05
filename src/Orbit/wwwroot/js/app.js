@@ -142,6 +142,10 @@ const I18N = {
     'settings.minimize': 'Сворачивать при запуске игры',
     'settings.minimizeSub': 'ORBIT уйдёт в панель задач, как только игра стартует',
     'settings.language': 'Язык',
+    'settings.tray': 'Сворачивать в трей при закрытии',
+    'settings.traySub': 'ORBIT продолжит считать время в игре, пока висит в трее',
+    'tray.open': 'Открыть ORBIT',
+    'tray.exit': 'Выход',
     'lang.auto': 'Системный',
     'lang.ru': 'Русский',
     'lang.en': 'English',
@@ -287,6 +291,10 @@ const I18N = {
     'settings.minimize': 'Minimize when a game starts',
     'settings.minimizeSub': 'ORBIT drops to the taskbar as soon as the game launches',
     'settings.language': 'Language',
+    'settings.tray': 'Keep running in the tray when closed',
+    'settings.traySub': 'ORBIT keeps tracking playtime while it sits in the tray',
+    'tray.open': 'Open ORBIT',
+    'tray.exit': 'Exit',
     'lang.auto': 'System',
     'lang.ru': 'Русский',
     'lang.en': 'English',
@@ -500,6 +508,7 @@ function applyState(data) {
   if (!S.detailId || !S.games.some(g => g.id === S.detailId)) S.detailId = null;
 
   $('#ver').textContent = S.version || '';
+  bridge.send('tray', { open: t('tray.open'), exit: t('tray.exit') });
   applyStaticText();
   render();
   renderRailExtras();
@@ -922,6 +931,10 @@ function openSettings() {
           <div><div class="t">${t('settings.minimize')}</div><div class="sub">${t('settings.minimizeSub')}</div></div>
           <button class="toggle ${s.minimizeOnLaunch ? 'on' : ''}" data-toggle="minimizeOnLaunch"></button>
         </div>
+        <div class="toggle-row">
+          <div><div class="t">${t('settings.tray')}</div><div class="sub">${t('settings.traySub')}</div></div>
+          <button class="toggle ${s.trayOnClose ? 'on' : ''}" data-toggle="trayOnClose"></button>
+        </div>
       </div>
 
       <div class="set-group">
@@ -1225,7 +1238,7 @@ const demo = (() => {
     data: {
       games: empty ? [] : games,
       settings: { accent: 'lime', sort: 'recent', minimizeOnLaunch: false, language: 'auto', checkUpdates: true, onboarded: !!dataBase || !empty },
-      version: '1.1.0',
+      version: '1.2.0',
       dataDir: 'C:\\Users\\fezir\\AppData\\Roaming\\Orbit',
       steam: true,
       repo: 'https://github.com/feziriwe-f1/orbit-launcher',
@@ -1244,7 +1257,7 @@ const demo = (() => {
       }
       if (cmd === 'launch' || cmd === 'addGames') { toast('Works only inside the ORBIT app', 'info'); return; }
       if (['addScanned', 'saveSettings', 'update', 'drag', 'focus', 'minimize', 'maximize',
-        'openFolder', 'openDataDir', 'clearCover', 'setCover', 'fetchArt', 'openUrl', 'checkUpdate'].includes(cmd)) return;
+        'openFolder', 'openDataDir', 'clearCover', 'setCover', 'fetchArt', 'openUrl', 'checkUpdate', 'tray'].includes(cmd)) return;
     }
   };
 })();

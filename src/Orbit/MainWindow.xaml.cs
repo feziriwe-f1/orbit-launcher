@@ -14,7 +14,7 @@ namespace Orbit;
 
 public partial class MainWindow : Window
 {
-    private const string AppVersion = "1.1.0";
+    private const string AppVersion = "1.2.0";
     private const string MediaBase = "https://orbit.media/";
 
     private static readonly JsonSerializerOptions JsonOpts = new()
@@ -27,6 +27,8 @@ public partial class MainWindow : Window
     private readonly Launcher _launcher = new();
     private readonly DispatcherTimer _autosave;
     private readonly List<ScanItem> _scan = new();
+    private Tray? _tray;
+    private bool _exitRequested;
 
     public MainWindow()
     {
@@ -49,11 +51,46 @@ public partial class MainWindow : Window
             RestoreWindowPlacement();
         };
         Loaded += async (_, _) => await InitWebAsync();
-        Closing += (_, _) =>
+        Closing += OnClosing;
+        Closed += (_, _) => _tray?.Dispose();
+    }
+
+    private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        SaveWindowPlacement();
+        _store.Save();
+
+        if (_exitRequested || _tray == null || !_store.Data.Settings.TrayOnClose) return;
+
+        e.Cancel = true;
+        Hide();
+    }
+
+    private void EnsureTray(string openLabel, string exitLabel)
+    {
+        if (_tray != null)
         {
-            SaveWindowPlacement();
-            _store.Save();
-        };
+            _tray.SetLabels(openLabel, exitLabel);
+            return;
+        }
+
+        _tray = new Tray(openLabel, exitLabel);
+        _tray.OpenRequested += () => Dispatcher.Invoke(ShowFromTray);
+        _tray.ExitRequested += () => Dispatcher.Invoke(() =>
+        {
+            _exitRequested = true;
+            Close();
+        });
+    }
+
+    private void ShowFromTray()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+        Topmost = true;
+        Topmost = false;
+        Focus();
     }
 
     private async Task InitWebAsync()
@@ -170,6 +207,10 @@ public partial class MainWindow : Window
             running = _launcher.IsRunning(g.Id),
             startedAt = _launcher.StartedAt(g.Id)
         });
+
+        var running = _store.Data.Games.FirstOrDefault(g => _launcher.IsRunning(g.Id));
+        if (_tray != null)
+            _tray.SetStatus(running == null ? "ORBIT" : "ORBIT · " + running.Name);
 
         var st = _store.Data.Settings;
         Send(new
@@ -310,6 +351,10 @@ public partial class MainWindow : Window
 
             case "saveSettings":
                 SaveSettings(root);
+                break;
+
+            case "tray":
+                EnsureTray(Str(root, "open", "Open ORBIT"), Str(root, "exit", "Exit"));
                 break;
 
             case "checkUpdate":
@@ -629,6 +674,8 @@ public partial class MainWindow : Window
             s.Language = langEl.GetString() ?? s.Language;
         if (root.TryGetProperty("minimizeOnLaunch", out _))
             s.MinimizeOnLaunch = Bool(root, "minimizeOnLaunch", s.MinimizeOnLaunch);
+        if (root.TryGetProperty("trayOnClose", out _))
+            s.TrayOnClose = Bool(root, "trayOnClose", s.TrayOnClose);
         if (root.TryGetProperty("checkUpdates", out _))
             s.CheckUpdates = Bool(root, "checkUpdates", s.CheckUpdates);
         if (root.TryGetProperty("onboarded", out _))

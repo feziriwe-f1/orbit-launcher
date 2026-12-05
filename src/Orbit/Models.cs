@@ -31,6 +31,7 @@ public sealed class Settings
     public string Language { get; set; } = "auto";
     public bool Onboarded { get; set; }
     public bool CheckUpdates { get; set; } = true;
+    public bool TrayOnClose { get; set; } = true;
     public long LastUpdateCheck { get; set; }
     public string? LatestVersion { get; set; }
     public string? LatestUrl { get; set; }

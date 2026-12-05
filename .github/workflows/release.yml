@@ -19,24 +19,28 @@ jobs:
         with:
           dotnet-version: '11.0.x'
 
-      - name: Publish
-        run: dotnet publish src/Orbit/Orbit.csproj -c Release -r win-x64 --self-contained false -o dist
+      - name: Publish (needs .NET runtime)
+        run: dotnet publish src/Orbit/Orbit.csproj -c Release -r win-x64 --self-contained false -o out/fd
 
-      - name: Strip debug symbols
-        run: Remove-Item dist/*.pdb -ErrorAction SilentlyContinue
+      - name: Publish (portable, no runtime needed)
+        run: dotnet publish src/Orbit/Orbit.csproj -c Release -r win-x64 --self-contained true -o out/sc
 
       - name: Package
         run: |
           $tag = "${{ github.ref_name }}"
-          if (-not $tag.StartsWith("v")) { $tag = "v1.1.0" }
-          $name = "orbit-launcher-$tag-win-x64.zip"
-          Compress-Archive -Path dist/* -DestinationPath $name
-          echo "ASSET=$name" >> $env:GITHUB_ENV
+          if (-not $tag.StartsWith("v")) { $tag = "v1.2.0" }
+          Remove-Item out/fd/*.pdb -ErrorAction SilentlyContinue
+          Remove-Item out/sc/*.pdb -ErrorAction SilentlyContinue
+          Compress-Archive -Path out/fd/* -DestinationPath "orbit-launcher-$tag-win-x64.zip"
+          Compress-Archive -Path out/sc/* -DestinationPath "orbit-launcher-$tag-win-x64-portable.zip"
+          echo "TAG=$tag" >> $env:GITHUB_ENV
 
       - name: Upload to release
         uses: softprops/action-gh-release@v2
         with:
           name: ORBIT ${{ github.ref_name }}
-          files: ${{ env.ASSET }}
-          generate_release_notes: true
+          files: |
+            orbit-launcher-${{ env.TAG }}-win-x64.zip
+            orbit-launcher-${{ env.TAG }}-win-x64-portable.zip
+          generate_release_notes: false
           fail_on_unmatched_files: true
