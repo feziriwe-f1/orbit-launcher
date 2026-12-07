@@ -21,6 +21,7 @@ const ICON = {
   close: '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>',
   download: '<svg class="i" viewBox="0 0 24 24"><path d="M12 4v10m0 0 4-4m-4 4-4-4"/><path d="M4.5 17.5v1.6c0 .7.5 1.4 1.3 1.4h12.4c.8 0 1.3-.7 1.3-1.4v-1.6"/></svg>',
   logo: '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="13.2" ry="7.4" transform="rotate(-28 16 16)" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="16" cy="16" r="4.6" fill="currentColor"/><circle cx="26.4" cy="10.6" r="1.9" fill="currentColor"/></svg>',
+  camera: '<svg class="i" viewBox="0 0 24 24"><path d="M4.2 8.6h2.5l1.3-2.1h8l1.3 2.1h2.5c.8 0 1.4.6 1.4 1.4v7.2c0 .8-.6 1.4-1.4 1.4H4.2c-.8 0-1.4-.6-1.4-1.4V10c0-.8.6-1.4 1.4-1.4z"/><circle cx="12" cy="13.6" r="3.1"/></svg>',
   chart: '<svg class="i" viewBox="0 0 24 24"><path d="M4 19.5h16"/><rect x="5.5" y="11" width="3.2" height="8.5" rx="1"/><rect x="10.4" y="6.5" width="3.2" height="13" rx="1"/><rect x="15.3" y="9" width="3.2" height="10.5" rx="1"/></svg>',
   list: '<svg class="i" viewBox="0 0 24 24"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11"/><circle cx="4.6" cy="6.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.5" r="1.1" fill="currentColor" stroke="none"/></svg>',
   github: '<svg viewBox="0 0 24 24" class="i" style="fill:currentColor;stroke:none"><path d="M12 2.2a9.8 9.8 0 0 0-3.1 19.1c.5.1.7-.2.7-.5v-1.8c-2.7.6-3.3-1.3-3.3-1.3-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.2-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.3 4.7-4.5 4.9.4.3.7 1 .7 2v3c0 .3.2.6.7.5A9.8 9.8 0 0 0 12 2.2z"/></svg>'
@@ -60,6 +61,26 @@ const I18N = {
     'card.last': 'запуск {when}',
     'card.running': 'идёт сессия',
     'feat.continue': 'Продолжить',
+    'shot.title': 'Скриншоты',
+    'shot.take': 'Скриншот',
+    'shot.import': 'Добавить',
+    'shot.folder': 'Папка',
+    'shot.empty': 'Скриншотов пока нет — нажми F12 в игре или добавь файлы.',
+    'shot.hint': 'F12 во время игры',
+    'shot.cover': 'Обложкой',
+    'shot.delete': 'Удалить',
+    'shot.noGame': 'Сначала запусти игру',
+    'shot.saved': 'Скриншот сохранён',
+    'shot.failed': 'Не получилось сохранить скриншот',
+    'shot.deleted': 'Скриншот удалён',
+    'shot.coverSet': 'Обложка обновлена',
+    'settings.shotHotkey': 'Скриншоты по горячей клавише',
+    'settings.shotKey': 'Клавиша скриншота',
+    'hotkey.active': 'Работает',
+    'hotkey.busy': 'Занята другой программой — сейчас {key}',
+    'hotkey.none': 'Не удалось зарегистрировать',
+    'hotkey.off': 'Выключено',
+    'settings.shotHotkeySub': 'Глобальная клавиша, работает поверх игры',
     'feat.never': 'новая игра в библиотеке',
     'tile.add': 'Добавить игру',
     'tile.addHint': 'exe-файл на диске',
@@ -246,6 +267,26 @@ const I18N = {
     'card.last': 'played {when}',
     'card.running': 'session running',
     'feat.continue': 'Continue playing',
+    'shot.title': 'Screenshots',
+    'shot.take': 'Capture',
+    'shot.import': 'Add',
+    'shot.folder': 'Folder',
+    'shot.empty': 'No screenshots yet — press F12 in game or add files.',
+    'shot.hint': 'F12 while playing',
+    'shot.cover': 'Use as cover',
+    'shot.delete': 'Delete',
+    'shot.noGame': 'Start a game first',
+    'shot.saved': 'Screenshot saved',
+    'shot.failed': 'Could not save the screenshot',
+    'shot.deleted': 'Screenshot deleted',
+    'shot.coverSet': 'Cover updated',
+    'settings.shotHotkey': 'Screenshot hotkey',
+    'settings.shotKey': 'Screenshot key',
+    'hotkey.active': 'Active',
+    'hotkey.busy': 'Taken by another app — using {key}',
+    'hotkey.none': 'Could not register',
+    'hotkey.off': 'Off',
+    'settings.shotHotkeySub': 'Global hotkey, works over the game',
     'feat.never': 'new in your library',
     'tile.add': 'Add game',
     'tile.addHint': 'an .exe on your drive',
@@ -426,7 +467,7 @@ const S = {
   settings: { accent: 'lime', sort: 'recent', minimizeOnLaunch: false, language: 'auto', checkUpdates: true, onboarded: true },
   version: '', dataDir: '', steam: false, repo: '', update: null,
   filter: 'all', query: '', sort: 'recent', tag: '',
-  screen: 'library', sessions: [],
+  screen: 'library', sessions: [], shots: {}, lightbox: null, hotkey: null,
   detailId: null, pendingGame: null, pendingEditId: null,
   modal: null,
   imp: { source: 'steam', items: null, loading: false, sel: new Set(), cancelled: false }
@@ -613,6 +654,10 @@ function onMessage(msg) {
     }
     case 'error': toast(t('toast.error', { msg: msg.message }), 'error'); break;
     case 'refresh': break;
+    case 'shots':
+      S.shots[msg.gameId] = msg.items || [];
+      if (S.detailId === msg.gameId) renderShotsRow(msg.gameId);
+      break;
   }
 }
 
@@ -625,6 +670,7 @@ function applyState(data) {
   S.repo = data.repo || '';
   S.update = data.update || null;
   S.sessions = data.sessions || [];
+  S.hotkey = data.hotkey || null;
   if (data.settings?.sort) S.sort = data.settings.sort;
 
   const wanted = S.settings.language && S.settings.language !== 'auto'
@@ -988,6 +1034,19 @@ function renderDetail() {
         </div>
       </div>
 
+      <div class="shots-sec">
+        <div class="shots-head">
+          <div class="section-label" style="margin:0">${t('shot.title')}<span class="shots-count" id="shotsCount">${g.shots || 0}</span></div>
+          <div class="shots-actions">
+            <button class="btn" data-act="capture" data-id="${g.id}">${ICON.camera}${t('shot.take')}</button>
+            <button class="btn" data-act="importShot" data-id="${g.id}">${ICON.plus}${t('shot.import')}</button>
+            <button class="btn" data-act="openShots" data-id="${g.id}">${ICON.folder}${t('shot.folder')}</button>
+          </div>
+        </div>
+        <div class="shots-row" id="shotsRow"></div>
+        <div class="shots-hint">${t('shot.hint')} · F12</div>
+      </div>
+
       ${related.length ? `<div class="related">
         <div class="section-label">${t('detail.more')}</div>
         <div class="related-grid">
@@ -998,6 +1057,75 @@ function renderDetail() {
         </div>
       </div>` : ''}
     </div>`;
+
+  if (!S.shots[g.id]) bridge.send('loadShots', { id: g.id });
+  else renderShotsRow(g.id);
+}
+
+function shotTime(ms) {
+  const d = new Date(ms);
+  return d.toLocaleDateString(LANG === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'short' }) + ' · ' +
+    d.toLocaleTimeString(LANG === 'ru' ? 'ru-RU' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+}
+
+function renderShotsRow(gameId) {
+  const row = $('#shotsRow');
+  if (!row) return;
+  const items = S.shots[gameId] || [];
+  const count = $('#shotsCount');
+  if (count) count.textContent = items.length;
+
+  if (!items.length) {
+    row.innerHTML = `<div class="shots-empty">${t('shot.empty')}</div>`;
+    return;
+  }
+
+  row.innerHTML = items.map((sh, i) => `
+    <button class="shot" data-shot="${i}" title="${shotTime(sh.takenAt)}">
+      <img src="${esc(sh.thumb)}" alt="" loading="lazy">
+      <span class="shot-time">${shotTime(sh.takenAt)}</span>
+    </button>`).join('');
+}
+
+/* ---------- lightbox ---------- */
+function openLightbox(gameId, index) {
+  const items = S.shots[gameId] || [];
+  if (!items.length) return;
+  const g = S.games.find(x => x.id === gameId);
+  const sh = items[(index + items.length) % items.length];
+  S.lightbox = { gameId, index };
+
+  openModal(`
+    <div class="lightbox">
+      <button class="lb-close" data-close aria-label="close">${ICON.close}</button>
+      <button class="lb-nav prev" data-lb="-1" ${items.length < 2 ? 'disabled' : ''}>${ICON.chevronLeft}</button>
+      <img class="lb-img" src="${esc(sh.file)}" alt="">
+      <button class="lb-nav next" data-lb="1" ${items.length < 2 ? 'disabled' : ''}>${ICON.chevronLeft}</button>
+      <div class="lb-bar">
+        <div class="lb-meta">
+          <b>${esc(g ? g.name : '')}</b>
+          <span>${shotTime(sh.takenAt)} · ${Math.round((sh.size || 0) / 1024)} KB</span>
+        </div>
+        <div class="lb-actions">
+          <button class="btn" data-shot-cover="${index}">${ICON.star}${t('shot.cover')}</button>
+          <button class="btn danger" data-shot-del="${index}">${ICON.trash}${t('shot.delete')}</button>
+        </div>
+      </div>
+    </div>`, 'lightbox-modal', 'lightbox');
+}
+
+function moveLightbox(delta) {
+  if (!S.lightbox) return;
+  const { gameId, index } = S.lightbox;
+  const items = S.shots[gameId] || [];
+  const next = (index + delta + items.length) % items.length;
+  S.lightbox.index = next;
+  const img = $('.lb-img');
+  if (img) img.src = items[next].file;
+  const meta = $('.lb-meta span');
+  if (meta) meta.textContent = `${shotTime(items[next].takenAt)} · ${Math.round((items[next].size || 0) / 1024)} KB`;
+  const cover = $('[data-shot-cover]'); if (cover) cover.dataset.shotCover = next;
+  const del = $('[data-shot-del]'); if (del) del.dataset.shotDel = next;
 }
 
 function renderNowPlaying() {
@@ -1365,6 +1493,32 @@ document.addEventListener('click', e => {
   const fav = tgt.closest('[data-fav]');
   if (fav) { e.stopPropagation(); toggleFav(fav.dataset.fav); return; }
 
+  const shot = tgt.closest('[data-shot]');
+  if (shot && S.detailId) { openLightbox(S.detailId, Number(shot.dataset.shot)); return; }
+
+  const lbNav = tgt.closest('[data-lb]');
+  if (lbNav) { moveLightbox(Number(lbNav.dataset.lb)); return; }
+
+  const shotCover = tgt.closest('[data-shot-cover]');
+  if (shotCover && S.lightbox) {
+    const items = S.shots[S.lightbox.gameId] || [];
+    const sh = items[Number(shotCover.dataset.shotCover)];
+    if (sh) { bridge.send('shotAsCover', { id: S.lightbox.gameId, file: sh.file }); closeModal(); }
+    return;
+  }
+
+  const shotDel = tgt.closest('[data-shot-del]');
+  if (shotDel && S.lightbox) {
+    const items = S.shots[S.lightbox.gameId] || [];
+    const sh = items[Number(shotDel.dataset.shotDel)];
+    if (sh) {
+      bridge.send('deleteShot', { id: S.lightbox.gameId, file: sh.file });
+      toast(t('shot.deleted'), 'info');
+      closeModal();
+    }
+    return;
+  }
+
   const open = tgt.closest('[data-open]');
   if (open) { S.screen = 'library'; S.detailId = open.dataset.open; render(); return; }
 
@@ -1392,6 +1546,9 @@ document.addEventListener('click', e => {
     else if (a === 'cover') { S.pendingEditId = id; bridge.send('setCover', { id }); }
     else if (a === 'findArt') { S.pendingEditId = id; bridge.send('fetchArt', { id }); }
     else if (a === 'clearCover') { S.pendingEditId = id; bridge.send('clearCover', { id }); }
+    else if (a === 'capture') bridge.send('captureShot', { id });
+    else if (a === 'importShot') bridge.send('importShot', { id });
+    else if (a === 'openShots') bridge.send('openShots', { id });
     else if (a === 'openData') bridge.send('openDataDir');
     else if (a === 'bgPick') { S.pendingSettings = true; bridge.send('setBackground'); }
     else if (a === 'bgClear') { S.pendingSettings = true; bridge.send('clearBackground'); }
@@ -1519,6 +1676,10 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('change', e => {
+  if (e.target.id === 'hotkeySelect') {
+    saveSettings({ screenshotKey: e.target.value });
+    return;
+  }
   if (e.target.id === 'sortSelect') {
     S.sort = e.target.value;
     saveSettings({ sort: S.sort });
@@ -1545,6 +1706,11 @@ document.addEventListener('keydown', e => {
   const onField = e.target instanceof Element && e.target.matches('input,textarea,select');
   if (e.key === '/' && document.activeElement !== searchInput && !onField) {
     e.preventDefault(); searchInput.focus(); return;
+  }
+  if (S.lightbox && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+    moveLightbox(e.key === 'ArrowRight' ? 1 : -1);
+    e.preventDefault();
+    return;
   }
   if (e.key === 'Escape') {
     if ($('#modalRoot').classList.contains('open')) { closeModal(); return; }
@@ -1645,7 +1811,7 @@ const demo = (() => {
     data: {
       games: empty ? [] : games,
       settings: { accent: 'lime', sort: 'recent', minimizeOnLaunch: false, language: forcedLang || 'auto', checkUpdates: true, onboarded: !!dataBase || !empty },
-      version: '1.4.1',
+      version: '1.5.0',
       dataDir: 'C:\\Users\\fezir\\AppData\\Roaming\\Orbit',
       steam: true,
       repo: 'https://github.com/feziriwe-f1/orbit-launcher',
@@ -1661,6 +1827,15 @@ const demo = (() => {
         const source = (extra && extra.source) || 'steam';
         if (source === 'folder') { onMessage({ type: 'scan', source, items: [], cancelled: true }); return; }
         setTimeout(() => onMessage({ type: 'scan', source, items: scanItems(source) }), 450);
+        return;
+      }
+      if (cmd === 'loadShots') {
+        const g = games.find(x => x.id === (extra && extra.id));
+        const art = g && (g.cover || g.hero);
+        const items = art ? [0, 1, 2, 3].map(i => ({
+          file: art, thumb: art, takenAt: Date.now() - i * 5400000, size: 1400000, w: 2560, h: 1440
+        })) : [];
+        setTimeout(() => onMessage({ type: 'shots', gameId: extra.id, items }), 120);
         return;
       }
       if (cmd === 'launch' || cmd === 'addGames') { toast('Works only inside the ORBIT app', 'info'); return; }

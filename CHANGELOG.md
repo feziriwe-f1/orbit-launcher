@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0
+- **Screenshots** — press the hotkey while a game is running and ORBIT grabs the screen,
+  saves a full-size PNG plus a thumbnail and files it under the game.
+- **Gallery on the game page** — thumbnail strip, lightbox with ← / →, delete, "use as cover",
+  open the folder, or import existing images.
+- **Hotkey that actually registers** — F12 is often taken (Steam uses it), so ORBIT tries
+  F12 → Ctrl+F12 → Alt+F12 → Print Screen and reports which one it got. The key is selectable in Settings.
+- `--shot-test` CLI helper to verify screen capture.
+
 ## 1.4.1
 - **"Continue" banner** on the library — the last played (or running) game gets a wide hero card
   with cover art, playtime and a Play button.

@@ -13,6 +13,13 @@ public partial class App : Application
         DispatcherUnhandledException += OnCrash;
 
         var args = e.Args.Select(a => a.ToLowerInvariant()).ToArray();
+        if (args.Contains("--shot-test"))
+        {
+            RunShotTest();
+            Shutdown();
+            return;
+        }
+
         if (args.Contains("--sources"))
         {
             RunSources();
@@ -36,6 +43,17 @@ public partial class App : Application
 
         base.OnStartup(e);
         new MainWindow().Show();
+    }
+
+    /// <summary>Headless helper: capture the current screen and report the result.</summary>
+    private static void RunShotTest()
+    {
+        var store = Store.Load();
+        var shot = Screenshots.Capture(store, "_test", IntPtr.Zero);
+        var report = shot == null
+            ? "capture failed"
+            : $"file={shot.File} size={shot.Size} w={shot.W} h={shot.H} thumb={shot.Thumb}";
+        File.WriteAllText(Path.Combine(store.Root, "shot-test.txt"), report);
     }
 
     /// <summary>Headless helper: count what every importer finds on this machine.</summary>

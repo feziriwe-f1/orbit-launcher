@@ -35,6 +35,8 @@ you can read, back up or move to another PC.
 - **Themes and full customization.** Five themes (Midnight, AMOLED, Graphite, Ocean, Terminal), seven accents
   plus any custom colour, your own wallpaper, corner radius and grid density.
 - **"Continue" banner.** The library opens with the game you played last — cover art, playtime, one click to play.
+- **Game screenshots.** A hotkey grabs the screen while you play; each game gets a gallery with a lightbox,
+  delete, and "use as cover". F12 is often taken by Steam, so ORBIT falls back to Ctrl+F12 / Alt+F12 / Print Screen.
 - **English and Russian**, follows the system language by default.
 - **Portable mode.** Drop a `portable.txt` next to `Orbit.exe` and the whole library lives in `./data`.
 - **Update check** against GitHub Releases, no auto-download.
@@ -143,6 +145,7 @@ or `?demo=empty`. Screenshots for this README are made with `python tools/captur
 | `Ctrl K` or `/` | focus search |
 | `Enter` | play the selected game |
 | `Esc` | close dialog / go back |
+| screenshot key | capture the screen into the running game's gallery (Settings → hotkey) |
 | double click a card | play |
 
 ## Contributing

@@ -14,7 +14,7 @@ namespace Orbit;
 
 public partial class MainWindow : Window
 {
-    private const string AppVersion = "1.4.1";
+    private const string AppVersion = "1.5.0";
     private const string MediaBase = "https://orbit.media/";
 
     private static readonly JsonSerializerOptions JsonOpts = new()
@@ -29,6 +29,25 @@ public partial class MainWindow : Window
     private readonly List<ScanItem> _scan = new();
     private Tray? _tray;
     private bool _exitRequested;
+    private HwndSource? _hwndSource;
+    private bool _hotkeyRegistered;
+
+    private const int HotkeyId = 0x4F52;
+    private const int WmHotkey = 0x0312;
+    private const uint ModAlt = 0x0001;
+    private const uint ModControl = 0x0002;
+    private const uint VkF12 = 0x7B;
+    private const uint VkPrintScreen = 0x2C;
+
+    private static readonly (string Key, uint Mods, uint Vk)[] HotkeyOptions =
+    {
+        ("f12", 0, VkF12),
+        ("ctrl+f12", ModControl, VkF12),
+        ("alt+f12", ModAlt, VkF12),
+        ("printscreen", 0, VkPrintScreen)
+    };
+
+    private string _activeHotkey = "";
 
     public MainWindow()
     {
@@ -47,12 +66,21 @@ public partial class MainWindow : Window
 
         SourceInitialized += (_, _) =>
         {
-            Native.StyleWindow(new WindowInteropHelper(this).Handle);
+            var handle = new WindowInteropHelper(this).Handle;
+            Native.StyleWindow(handle);
             RestoreWindowPlacement();
+
+            _hwndSource = HwndSource.FromHwnd(handle);
+            _hwndSource?.AddHook(WndProc);
+            RegisterHotkeys();
         };
         Loaded += async (_, _) => await InitWebAsync();
         Closing += OnClosing;
-        Closed += (_, _) => _tray?.Dispose();
+        Closed += (_, _) =>
+        {
+            UnregisterHotkeys();
+            _tray?.Dispose();
+        };
     }
 
     private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
@@ -183,6 +211,78 @@ public partial class MainWindow : Window
         }
     }
 
+    private void RegisterHotkeys()
+    {
+        try
+        {
+            UnregisterHotkeys();
+            _activeHotkey = "";
+
+            if (!_store.Data.Settings.ScreenshotHotkey) return;
+
+            var requested = _store.Data.Settings.ScreenshotKey ?? "f12";
+            if (TryRegister(requested))
+            {
+                Log($"hotkey registered: {_activeHotkey}");
+                return;
+            }
+
+            foreach (var option in HotkeyOptions.Where(o => o.Key != requested))
+            {
+                if (!TryRegister(option.Key)) continue;
+                Log($"hotkey '{requested}' is busy, falling back to '{_activeHotkey}'");
+                return;
+            }
+
+            Log("no screenshot hotkey could be registered");
+        }
+        catch { }
+    }
+
+    private bool TryRegister(string key)
+    {
+        var option = HotkeyOptions.FirstOrDefault(o => o.Key == key);
+        if (option.Key == null) return false;
+
+        var handle = new WindowInteropHelper(this).Handle;
+        if (!Native.RegisterHotKey(handle, HotkeyId, option.Mods, option.Vk)) return false;
+
+        _hotkeyRegistered = true;
+        _activeHotkey = key;
+        return true;
+    }
+
+    private void UnregisterHotkeys()
+    {
+        try
+        {
+            if (_hotkeyRegistered)
+                Native.UnregisterHotKey(new WindowInteropHelper(this).Handle, HotkeyId);
+        }
+        catch { }
+        _hotkeyRegistered = false;
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WmHotkey && wParam.ToInt32() == HotkeyId)
+        {
+            handled = true;
+            Dispatcher.BeginInvoke(() =>
+            {
+                var running = _store.Data.Games.FirstOrDefault(g => _launcher.IsRunning(g.Id));
+                Log("F12 pressed, running game: " + (running?.Name ?? "none"));
+                if (running == null)
+                {
+                    Send(new { type = "toast", code = "shotNoGame" });
+                    return;
+                }
+                CaptureShot(running.Id);
+            });
+        }
+        return IntPtr.Zero;
+    }
+
     // ---------- bridge ----------
 
     private void Send(object payload)
@@ -204,6 +304,7 @@ public partial class MainWindow : Window
             cover = Url(g.Cover), hero = Url(g.Hero), logo = Url(g.Logo), icon = Url(g.Icon),
             g.CoverAspect, g.Tags, g.Favorite, g.AddedAt, g.LastPlayedAt, g.PlaySeconds,
             g.LaunchCount, g.SteamAppId, g.Source, g.RunAsAdmin,
+            shots = Screenshots.Count(_store, g.Id),
             running = _launcher.IsRunning(g.Id),
             startedAt = _launcher.StartedAt(g.Id)
         });
@@ -224,6 +325,7 @@ public partial class MainWindow : Window
                 dataDir = _store.Root,
                 steam = SteamService.SteamRoot != null,
                 repo = UpdateService.RepoUrl,
+                hotkey = new { requested = st.ScreenshotKey ?? "f12", active = _activeHotkey },
                 sessions = _store.Data.Sessions.TakeLast(200).Reverse().Select(x => new
                 {
                     x.GameId, x.StartedAt, x.Seconds
@@ -369,6 +471,43 @@ public partial class MainWindow : Window
 
             case "saveSettings":
                 SaveSettings(root);
+                break;
+
+            case "captureShot":
+                CaptureShot(Str(root, "id"));
+                break;
+
+            case "loadShots":
+                SendShots(Str(root, "id"));
+                break;
+
+            case "deleteShot":
+                {
+                    var id = Str(root, "id");
+                    var file = Str(root, "file");
+                    if (Screenshots.Delete(_store, id, file))
+                    {
+                        PushState();
+                        SendShots(id);
+                    }
+                    break;
+                }
+
+            case "importShot":
+                ImportShot(Str(root, "id"));
+                break;
+
+            case "openShots":
+                {
+                    var id = Str(root, "id");
+                    var dir = Screenshots.Dir(_store, id);
+                    Directory.CreateDirectory(dir);
+                    Process.Start(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = true });
+                    break;
+                }
+
+            case "shotAsCover":
+                ShotAsCover(Str(root, "id"), Str(root, "file"));
                 break;
 
             case "tray":
@@ -572,6 +711,86 @@ public partial class MainWindow : Window
         Send(new { type = "refresh" });
     }
 
+    private object[] ShotPayload(string gameId) => Screenshots.List(_store, gameId)
+        .Select(s => (object)new
+        {
+            file = Url(s.File),
+            thumb = Url(string.IsNullOrEmpty(s.Thumb) ? s.File : s.Thumb),
+            s.TakenAt, s.W, s.H, s.Size
+        }).ToArray();
+
+    private void SendShots(string gameId)
+        => Send(new { type = "shots", gameId, items = ShotPayload(gameId) });
+
+    private void CaptureShot(string gameId)
+    {
+        var game = Find(gameId);
+        if (game == null) return;
+
+        var hwnd = _launcher.MainWindowHandle(gameId);
+        var shot = Screenshots.Capture(_store, gameId, hwnd);
+        if (shot == null)
+        {
+            Send(new { type = "toast", code = "shotFailed" });
+            return;
+        }
+
+        PushState();
+        SendShots(gameId);
+        Send(new { type = "toast", code = "shotSaved" });
+    }
+
+    private void ImportShot(string gameId)
+    {
+        var dlg = new OpenFileDialog
+        {
+            Title = "ORBIT",
+            Filter = "*.png;*.jpg;*.jpeg;*.webp;*.bmp|*.png;*.jpg;*.jpeg;*.webp;*.bmp|*.*|*.*",
+            Multiselect = true
+        };
+        if (dlg.ShowDialog() != true) return;
+
+        var added = 0;
+        foreach (var file in dlg.FileNames)
+            if (Screenshots.Import(_store, gameId, file) != null) added++;
+
+        if (added == 0)
+        {
+            Send(new { type = "toast", code = "shotFailed" });
+            return;
+        }
+
+        PushState();
+        SendShots(gameId);
+        Send(new { type = "toast", code = "shotSaved" });
+    }
+
+    private void ShotAsCover(string gameId, string file)
+    {
+        var game = Find(gameId);
+        if (game == null) return;
+
+        try
+        {
+            var src = Path.Combine(_store.Root, "shots", gameId, Path.GetFileName(file));
+            if (!File.Exists(src)) return;
+
+            var ext = Path.GetExtension(src).ToLowerInvariant();
+            var dest = Path.Combine(_store.CoversDir, game.Id + "_cover" + ext);
+            LibraryOps.DeleteAsset(_store, game.Cover);
+            File.Copy(src, dest, true);
+
+            game.Cover = "covers/" + Path.GetFileName(dest);
+            game.CoverAspect = LibraryOps.DetectAspect(dest);
+            Save();
+            Send(new { type = "toast", code = "shotCover" });
+        }
+        catch
+        {
+            Send(new { type = "toast", code = "shotFailed" });
+        }
+    }
+
     private void LaunchGame(string id)
     {
         var game = Find(id);
@@ -736,6 +955,10 @@ public partial class MainWindow : Window
             s.Badges = Bool(root, "badges", s.Badges);
         if (root.TryGetProperty("minimizeOnLaunch", out _))
             s.MinimizeOnLaunch = Bool(root, "minimizeOnLaunch", s.MinimizeOnLaunch);
+        if (root.TryGetProperty("screenshotHotkey", out _))
+            s.ScreenshotHotkey = Bool(root, "screenshotHotkey", s.ScreenshotHotkey);
+        if (root.TryGetProperty("screenshotKey", out var keyEl) && keyEl.ValueKind == JsonValueKind.String)
+            s.ScreenshotKey = keyEl.GetString() ?? s.ScreenshotKey;
         if (root.TryGetProperty("trayOnClose", out _))
             s.TrayOnClose = Bool(root, "trayOnClose", s.TrayOnClose);
         if (root.TryGetProperty("checkUpdates", out _))
@@ -744,6 +967,7 @@ public partial class MainWindow : Window
             s.Onboarded = Bool(root, "onboarded", s.Onboarded);
 
         _store.Save();
+        RegisterHotkeys();
         PushState();
     }
 
